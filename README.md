@@ -53,7 +53,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | Threading | ✅ Complete — **2 / 2** |
 | Web | ✅ Complete — **9 / 9** |
 | Files | ✅ Complete — **6 / 6** |
-| Databases | 🚧 In progress — **3 / 7** |
+| Databases | 🚧 In progress — **4 / 7** |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1561,6 +1561,39 @@ plus a Playwright end-to-end run that confirms the region subtotals and the pivo
 grand total render in-browser (next: Event Scheduler and Calendar, Budget
 Tracker, TV Show Tracker, Travel Planner System).
 
+Day 170 (2026-11-29) answers the next entry, an **Event Scheduler and Calendar**
+(*"an application that functions as an event scheduler and calendar — create,
+edit and delete events, and view them in a calendar layout"*). The database angle
+here isn't a storage layer, it's the modelling: a recurring event is **one row
+with a rule**, not a table full of instances, so the whole app is built around
+*computing* occurrences over a window. Four things are genuinely hard, all pinned
+by tests in `scheduler-core.js`. **Trap 1: recurrence is a rule, not rows** —
+monthly-on-the-31st must *skip* months with no 31st (the naïve "add a month" rolls
+Jan 31 → Mar 3), yearly-on-Feb-29 only fires in leap years, `COUNT` is relative to
+the start while `UNTIL` is inclusive, a weekly multi-weekday count spans across
+weekdays, and a single occurrence can be excluded (`EXDATE`) or moved/retitled by
+an **override** keyed to its original date without detaching the series. **Trap 2:
+overlap is a half-open interval** — 9–10 and 10–11 are *not* a conflict
+(back-to-back), but 9–10 and 9:30–10:30 are, and the sweep runs over *expanded
+occurrences* so a one-off caught on one day of a daily series doesn't falsely flag
+the rest. **Trap 3: the grid is week-start- and month-aware** — always a 6×7
+42-cell month that begins on the configured first-day-of-week with leading/trailing
+padding, and a multi-day event has to appear on *every* day it spans. **Trap 4: the
+store round-trips exactly** — an `EventStore` with an auto-increment key, validation
+on write, a range query that expands recurrences, and a serialize/deserialize pair
+that reproduces a whole calendar (rules, exceptions, overrides) byte-for-byte; the
+*same JSON* is the browser's `localStorage` and the CLI's database file, and
+deserialize is tolerant (drops corrupt rows, repairs duplicate ids). All date math
+is civil wall-clock via Hinnant's days-from-civil — **no `Date`, no UTC, no
+timezone** — which is what keeps it exact and deterministic. One dependency-free
+core drives a month-grid browser UI (click-to-add/edit modal with full recurrence
+controls, conflict highlighting, calendar filters, JSON import/export) and a Node
+CLI (`add`, `list`, `agenda`, `month`, `conflicts`, `next`, `show`, `rm`,
+`cancel`), with **136 Node checks** plus a Playwright end-to-end run that creates a
+recurring event, confirms it persists across a reload, and watches overlapping
+bookings get flagged in-browser (next: Budget Tracker, TV Show Tracker, Travel
+Planner System).
+
 ## Projects built so far
 
 | # | Project | Tier | Date |
@@ -1734,6 +1767,7 @@ Tracker, TV Show Tracker, Travel Planner System).
 | 167 | [SQL Query Analyzer](./projects/phase2-databases/sql-query-analyzer/) | Databases · Source 2 | 2026-11-24 |
 | 168 | [Remote SQL Tool](./projects/phase2-databases/remote-sql-tool/) | Databases · Source 2 | 2026-11-25 |
 | 169 | [Report Generator](./projects/phase2-databases/report-generator/) | Databases · Source 2 | 2026-11-28 |
+| 170 | [Event Scheduler and Calendar](./projects/phase2-databases/event-scheduler/) | Databases · Source 2 | 2026-11-29 |
 
 ## Repository layout
 
@@ -1837,6 +1871,8 @@ projects/
   phase2-databases/           # Source 2 (karan/Projects) — Databases category
     remote-sql-tool/          # run SQL on a REMOTE server = the wire protocol: PostgreSQL v3 hand-written (no pg/libpq, SCRAM-SHA-256 crypto hand-written too). Framing is off-by-four twice (length counts itself not the type byte; StartupMessage has no type byte) over chunked TCP; auth is a protocol not a compare (MD5 salted double-hash; SCRAM four-message PBKDF2 challenge, password never sent, server signature verified back — pinned to the RFC 7677 vector, server side implemented too for a real browser round trip); a DataRow is bytes typed by the RowDescription's OID and NULL (len -1) ≠ '' (len 0). One core drives a browser UI with a live protocol trace, a Node CLI (--demo or real TCP, password from PGPASSWORD), 92 Node checks + a Playwright e2e
     sql-query-analyzer/       # enter a query, run it against a local DB, get told how to make it faster — with NO SQL library (no sql.js/WASM SQLite/parser generator), the whole pipeline hand-written: tokenize→parse(recursive descent→AST)→plan+execute→analyze. SQL is parsed, not split on keywords — a keyword can sit inside a string literal ('see the WHERE clause'), <= is one operator, and a OR b AND c means a OR (b AND c) since AND binds tighter, so there's a real tokenizer (string recognised whole before it looks for keywords) and a precedence-climbing recursive-descent parser (tests: keywords in a string aren't keywords, 'O''Brien' round-trips, 2+3*4==14); "more efficient" is MEASURED not asserted — the executor counts rows examined per operator, so WHERE city='Berlin' full-scans 5000 rows but becomes an index lookup over ~833 once you add the index, and the analyzer computes that before/after from the live data + ships runnable CREATE INDEX DDL, while refusing to promise an index for non-sargable predicates (UPPER(col)=…, LIKE '%x', range on a hash index) and saying why; a join's cost is a product — n×m nested loop collapses to ~n only if the inner side is index-probed on the join key, so the planner picks index-join vs scan-join and suggests the exact inner column (100×1000 join drops from ~100k rows examined to a tenth). One dependency-free core behind a browser UI with result grid, annotated execution plan and one-click Apply-&-re-run suggestions, 69 Node checks, plus a Playwright end-to-end check that applies an index in-browser and watches rows examined fall 5000→833
+    report-generator/         # generate reports from database tables (sales by category, daily activity): the rows are the easy part — what's hard is the reporting. Subtotals are a CONTROL BREAK (land after a group's rows, before the next) and you cannot average the averages or sum a distinct count, so every subtotal + the grand total re-aggregate from the raw rows (tests: group-averages average 22.5 but the true average is 20.0; a shared id counts 2 not 3); a pivot's columns are DATA (discovered then sorted, empty cells a real 0, row totals and column totals reconcile to the same grand total); and one model feeds many renderers so formatValue lives in exactly one place and text/HTML/CSV/Markdown/JSON can't disagree. One dependency-free core behind a browser UI (report picker, live format switch, SVG bar chart, download) + a Node CLI, 118 Node checks + a Playwright e2e
+    event-scheduler/          # event scheduler + calendar (create/edit/delete events, month layout): the database angle is the modelling — a recurring event is ONE row with a rule, so the app computes occurrences over a window instead of storing instances. Recurrence is a rule not rows (monthly-on-31 SKIPS short months, never rolls to Mar 3; yearly-on-Feb-29 only in leap years; COUNT is from the start, UNTIL inclusive; EXDATE + per-occurrence overrides move/cancel one slot without detaching the series); overlap is a HALF-OPEN interval (9–10 and 10–11 don't conflict, 9–10 and 9:30–10:30 do) swept over EXPANDED occurrences; the grid is always a 6×7 week-start-aware month with multi-day events on every day they span; and the EventStore round-trips a whole calendar (rules/exceptions/overrides) byte-for-byte — the same JSON in the browser's localStorage and the CLI's db file, deserialize tolerant of corrupt rows + duplicate ids. All date math is civil wall-clock (Hinnant days-from-civil, no Date/UTC/timezone). One dependency-free core behind a month-grid browser UI (recurrence editor, conflict highlighting, calendar filters, JSON import/export) + a Node CLI, 136 Node checks + a Playwright e2e
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```

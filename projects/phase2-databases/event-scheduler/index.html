@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Event Scheduler &amp; Calendar</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Event Scheduler <span>&amp; Calendar</span></h1>
+      <p class="sub">Recurrence rules, conflict detection and a JSON-file database — no dependencies.</p>
+    </div>
+    <div class="toolbar">
+      <button id="btn-new" class="primary">+ New event</button>
+      <button id="btn-today">Today</button>
+      <label class="wk">Week starts
+        <select id="weekstart">
+          <option value="0">Sunday</option>
+          <option value="1">Monday</option>
+        </select>
+      </label>
+      <button id="btn-export" title="Download the calendar database as JSON">Export</button>
+      <button id="btn-import" title="Load a calendar database JSON file">Import</button>
+      <button id="btn-demo" title="Load a sample calendar">Sample</button>
+      <input type="file" id="file-import" accept="application/json,.json" hidden />
+    </div>
+  </header>
+
+  <nav class="monthnav">
+    <button id="prev" aria-label="Previous month">‹</button>
+    <h2 id="monthlabel">—</h2>
+    <button id="next" aria-label="Next month">›</button>
+    <div class="legend" id="legend"></div>
+  </nav>
+
+  <main>
+    <section class="calendar" aria-label="Month calendar">
+      <div class="weekhead" id="weekhead"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <aside class="side">
+      <div class="panel">
+        <h3>Conflicts this month</h3>
+        <div id="conflicts" class="conflicts">No overlapping events.</div>
+      </div>
+      <div class="panel">
+        <h3>Up next</h3>
+        <div id="upnext" class="upnext">—</div>
+      </div>
+      <div class="panel">
+        <h3>Calendars</h3>
+        <div id="calfilters" class="calfilters"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Event editor modal -->
+  <div class="modal-backdrop" id="backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header>
+        <h3 id="modal-title">New event</h3>
+        <button class="x" id="modal-close" aria-label="Close">×</button>
+      </header>
+      <form id="event-form">
+        <label>Title <input type="text" id="f-title" required maxlength="120" /></label>
+        <div class="row">
+          <label>Date <input type="date" id="f-date" required /></label>
+          <label class="chk"><input type="checkbox" id="f-allday" /> All day</label>
+        </div>
+        <div class="row timed">
+          <label>Start <input type="time" id="f-start" value="09:00" /></label>
+          <label>Duration (min) <input type="number" id="f-dur" value="60" min="1" step="1" /></label>
+        </div>
+        <div class="row">
+          <label>Calendar
+            <select id="f-cal">
+              <option value="default">default</option>
+              <option value="work">work</option>
+              <option value="personal">personal</option>
+            </select>
+          </label>
+          <label>Location <input type="text" id="f-loc" maxlength="120" placeholder="optional" /></label>
+        </div>
+
+        <fieldset class="recur">
+          <legend>Repeat</legend>
+          <div class="row">
+            <label>Frequency
+              <select id="f-freq">
+                <option value="">Does not repeat</option>
+                <option value="DAILY">Daily</option>
+                <option value="WEEKLY">Weekly</option>
+                <option value="MONTHLY">Monthly</option>
+                <option value="YEARLY">Yearly</option>
+              </select>
+            </label>
+            <label class="interval">Every <input type="number" id="f-interval" value="1" min="1" style="width:4em" /> <span id="interval-unit">—</span></label>
+          </div>
+          <div class="byday" id="f-byday-wrap">
+            <span>On:</span>
+            <div class="days" id="f-byday"></div>
+          </div>
+          <div class="row ends">
+            <label>Ends
+              <select id="f-end">
+                <option value="never">Never</option>
+                <option value="count">After N times</option>
+                <option value="until">On date</option>
+              </select>
+            </label>
+            <label id="f-count-wrap" hidden>Count <input type="number" id="f-count" value="10" min="1" /></label>
+            <label id="f-until-wrap" hidden>Until <input type="date" id="f-until" /></label>
+          </div>
+          <p class="recur-desc" id="recur-desc">Does not repeat.</p>
+        </fieldset>
+
+        <label>Notes <textarea id="f-notes" rows="2" maxlength="500" placeholder="optional"></textarea></label>
+
+        <div class="scope" id="scope-wrap" hidden>
+          <span>Apply to:</span>
+          <label><input type="radio" name="scope" value="one" checked /> This occurrence</label>
+          <label><input type="radio" name="scope" value="all" /> Whole series</label>
+        </div>
+
+        <p class="err" id="form-err" hidden></p>
+
+        <footer>
+          <button type="button" class="danger" id="btn-delete" hidden>Delete</button>
+          <span class="spacer"></span>
+          <button type="button" id="btn-cancel">Cancel</button>
+          <button type="submit" class="primary">Save</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <script src="scheduler-core.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
