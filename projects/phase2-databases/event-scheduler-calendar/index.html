@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Event Scheduler &amp; Calendar</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="topbar">
+  <h1>Event Scheduler <span>&amp; Calendar</span></h1>
+  <p class="sub">Events live in your browser's storage and come back every time you open this page.
+  <span class="tag">Source 2 · karan/Projects · Databases</span></p>
+</header>
+
+<main>
+  <section class="calendar-pane">
+    <div class="cal-controls">
+      <button id="prevMonth" aria-label="Previous month">&#8592;</button>
+      <h2 id="monthLabel">—</h2>
+      <button id="nextMonth" aria-label="Next month">&#8594;</button>
+      <button id="todayBtn" class="ghost">Today</button>
+    </div>
+    <div class="weekday-row" id="weekdayRow"></div>
+    <div class="grid" id="grid"></div>
+    <p class="legend">
+      <span class="dot recurring"></span> recurring
+      <span class="dot conflict"></span> conflict
+      <span class="hint">click a day to add · click an event to edit</span>
+    </p>
+  </section>
+
+  <aside class="side">
+    <div class="panel" id="formPanel">
+      <h3 id="formTitle">New event</h3>
+      <form id="eventForm">
+        <input type="hidden" id="eventId" />
+        <label>Title
+          <input type="text" id="f_title" required placeholder="e.g. Dentist" />
+        </label>
+        <div class="row">
+          <label>Date
+            <input type="date" id="f_date" required />
+          </label>
+          <label class="allday-label">
+            <input type="checkbox" id="f_allday" /> All day
+          </label>
+        </div>
+        <div class="row" id="timeRow">
+          <label>Time
+            <input type="time" id="f_time" value="09:00" />
+          </label>
+          <label>Duration (min)
+            <input type="number" id="f_dur" value="60" min="5" max="1440" step="5" />
+          </label>
+        </div>
+        <label>Location
+          <input type="text" id="f_loc" placeholder="optional" />
+        </label>
+        <label>Repeat
+          <select id="f_freq">
+            <option value="">Does not repeat</option>
+            <option value="DAILY">Daily</option>
+            <option value="WEEKLY">Weekly</option>
+            <option value="MONTHLY">Monthly</option>
+            <option value="YEARLY">Yearly</option>
+          </select>
+        </label>
+        <div id="recurOpts" class="recur-opts hidden">
+          <div class="row">
+            <label>Every
+              <input type="number" id="f_interval" value="1" min="1" />
+            </label>
+            <label>End
+              <select id="f_endmode">
+                <option value="never">Never</option>
+                <option value="until">On date</option>
+                <option value="count">After N</option>
+              </select>
+            </label>
+          </div>
+          <label id="untilWrap" class="hidden">Until
+            <input type="date" id="f_until" />
+          </label>
+          <label id="countWrap" class="hidden">Occurrences
+            <input type="number" id="f_count" value="10" min="1" />
+          </label>
+          <div id="weekdayWrap" class="hidden">
+            <span class="wd-title">On days</span>
+            <div class="weekday-picker" id="weekdayPicker"></div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="saveBtn">Add event</button>
+          <button type="button" id="deleteBtn" class="danger hidden">Delete</button>
+          <button type="button" id="cancelBtn" class="ghost hidden">Cancel</button>
+        </div>
+        <p class="err hidden" id="formErr"></p>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3>Day agenda <span class="muted" id="agendaDate"></span></h3>
+      <div id="agenda" class="agenda"><p class="muted">Pick a day.</p></div>
+    </div>
+
+    <div class="panel data-panel">
+      <h3>The database</h3>
+      <p class="muted small">Stored as JSON under <code>localStorage</code> — this is the exact
+      text the CLI would keep in its file.</p>
+      <div class="data-actions">
+        <button type="button" id="exportBtn" class="ghost">Export JSON</button>
+        <button type="button" id="seedBtn" class="ghost">Load sample</button>
+        <button type="button" id="clearBtn" class="danger">Clear all</button>
+      </div>
+      <textarea id="dbView" readonly spellcheck="false"></textarea>
+    </div>
+  </aside>
+</main>
+
+<script src="calendar-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

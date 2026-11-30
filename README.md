@@ -39,7 +39,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | 2 | Intermediate | ✅ Complete — **33 / 33** |
 | 3 | Advanced | ✅ Complete — **20 / 20** |
 
-**Source 2 — [karan/Projects](https://github.com/karan/Projects) — 🚧 In progress (80 built)**
+**Source 2 — [karan/Projects](https://github.com/karan/Projects) — 🚧 In progress (81 built)**
 
 | Category | Status |
 | --- | --- |
@@ -53,7 +53,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | Threading | ✅ Complete — **2 / 2** |
 | Web | ✅ Complete — **9 / 9** |
 | Files | ✅ Complete — **6 / 6** |
-| Databases | 🚧 In progress — **3 / 7** |
+| Databases | 🚧 In progress — **4 / 7** |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1561,6 +1561,38 @@ plus a Playwright end-to-end run that confirms the region subtotals and the pivo
 grand total render in-browser (next: Event Scheduler and Calendar, Budget
 Tracker, TV Show Tracker, Travel Planner System).
 
+Day 170 (2026-11-30) answers the next entry, an **Event Scheduler and Calendar**
+(*"a calendar to schedule events — the events should be stored in a database and
+restored every time the app starts"*). The previous three days queried and
+reported on a database; today the database's whole job is to **persist** a
+calendar so it comes back on start. One dependency-free engine (`calendar-core.js`)
+does pure Gregorian date math (ordinals, no JS `Date`, no timezones), expands
+**recurring** events (daily/weekly/monthly/yearly with intervals, weekday sets,
+end-date or occurrence-count limits, and per-date exceptions), builds a month
+grid, and flags **overlap conflicts** — and it drives both a browser UI backed by
+`localStorage` and a Node CLI backed by a JSON file. Same code, two "databases",
+events restored every time. Three things are genuinely hard. **Trap 1: COUNT
+counts from the real start, not the window you're viewing** — an event that
+repeats ten times has ten occurrences in the *whole series*, not ten per month you
+scroll to, so expansion iterates from the true first date and tracks the index,
+and `EXDATE` exceptions are removed from the output but still consume a count (as
+in iCalendar); the tests pin a `count: 3` event showing all three in a wide
+window, none after it's spent, and only the in-window tail mid-series. **Trap 2:
+monthly/yearly on a day some months lack must skip, not clamp** — "the 31st"
+simply has no February occurrence and must be skipped, not fired on the 28th, and
+a yearly **Feb 29** only lands on leap years; `addMonthsStrict` returns `null`
+rather than inventing a date. **Trap 3: overlap is a half-open interval, and
+midnight is not a wall** — events conflict on `a.start < b.end && b.start < a.end`
+over `[start, end)`, so touching edges (one ends at 10:00, the next begins at
+10:00) don't clash, and reducing every occurrence to an absolute minute
+(`ordinal·1440 + minutes`) lets a 23:30 event spill past midnight and genuinely
+overlap the next morning. The `EventStore` re-validates every row on load and
+serializes to stable JSON (fixed schema, ids sorted, keys ordered) so a save/load
+cycle is a true round-trip. **169 Node checks** plus a Playwright end-to-end run
+that seeds a month, confirms recurrence and conflict highlighting render, and
+verifies events survive a page reload (next: Budget Tracker, TV Show Tracker,
+Travel Planner System).
+
 ## Projects built so far
 
 | # | Project | Tier | Date |
@@ -1734,6 +1766,7 @@ Tracker, TV Show Tracker, Travel Planner System).
 | 167 | [SQL Query Analyzer](./projects/phase2-databases/sql-query-analyzer/) | Databases · Source 2 | 2026-11-24 |
 | 168 | [Remote SQL Tool](./projects/phase2-databases/remote-sql-tool/) | Databases · Source 2 | 2026-11-25 |
 | 169 | [Report Generator](./projects/phase2-databases/report-generator/) | Databases · Source 2 | 2026-11-28 |
+| 170 | [Event Scheduler and Calendar](./projects/phase2-databases/event-scheduler-calendar/) | Databases · Source 2 | 2026-11-30 |
 
 ## Repository layout
 
@@ -1837,6 +1870,7 @@ projects/
   phase2-databases/           # Source 2 (karan/Projects) — Databases category
     remote-sql-tool/          # run SQL on a REMOTE server = the wire protocol: PostgreSQL v3 hand-written (no pg/libpq, SCRAM-SHA-256 crypto hand-written too). Framing is off-by-four twice (length counts itself not the type byte; StartupMessage has no type byte) over chunked TCP; auth is a protocol not a compare (MD5 salted double-hash; SCRAM four-message PBKDF2 challenge, password never sent, server signature verified back — pinned to the RFC 7677 vector, server side implemented too for a real browser round trip); a DataRow is bytes typed by the RowDescription's OID and NULL (len -1) ≠ '' (len 0). One core drives a browser UI with a live protocol trace, a Node CLI (--demo or real TCP, password from PGPASSWORD), 92 Node checks + a Playwright e2e
     sql-query-analyzer/       # enter a query, run it against a local DB, get told how to make it faster — with NO SQL library (no sql.js/WASM SQLite/parser generator), the whole pipeline hand-written: tokenize→parse(recursive descent→AST)→plan+execute→analyze. SQL is parsed, not split on keywords — a keyword can sit inside a string literal ('see the WHERE clause'), <= is one operator, and a OR b AND c means a OR (b AND c) since AND binds tighter, so there's a real tokenizer (string recognised whole before it looks for keywords) and a precedence-climbing recursive-descent parser (tests: keywords in a string aren't keywords, 'O''Brien' round-trips, 2+3*4==14); "more efficient" is MEASURED not asserted — the executor counts rows examined per operator, so WHERE city='Berlin' full-scans 5000 rows but becomes an index lookup over ~833 once you add the index, and the analyzer computes that before/after from the live data + ships runnable CREATE INDEX DDL, while refusing to promise an index for non-sargable predicates (UPPER(col)=…, LIKE '%x', range on a hash index) and saying why; a join's cost is a product — n×m nested loop collapses to ~n only if the inner side is index-probed on the join key, so the planner picks index-join vs scan-join and suggests the exact inner column (100×1000 join drops from ~100k rows examined to a tenth). One dependency-free core behind a browser UI with result grid, annotated execution plan and one-click Apply-&-re-run suggestions, 69 Node checks, plus a Playwright end-to-end check that applies an index in-browser and watches rows examined fall 5000→833
+    event-scheduler-calendar/ # a calendar whose events live in a database and are restored on start — one dependency-free engine behind a browser UI (localStorage) and a Node CLI (JSON file). Pure Gregorian date math (ordinals, no JS Date, no timezones); recurrence expanded from a single stored rule (daily/weekly/monthly/yearly + interval, weekly weekday sets, COUNT or UNTIL, EXDATE). Three traps: COUNT counts from the TRUE first occurrence not the window you're viewing (a 10-times event has ten in the whole series, not ten per month scrolled — and an EXDATE still consumes a count, per iCal); monthly/yearly on a day some months lack must SKIP not clamp (no "31st" in Feb, Feb 29 only on leap years — addMonthsStrict returns null rather than inventing a date); overlap is half-open [start,end) over an absolute minute (ordinal·1440+mins) so touching edges don't clash but a 23:30 event spills past midnight. EventStore re-validates each row on load and serializes to stable JSON (fixed schema, ids sorted) for a true round-trip. 169 Node checks + a Playwright e2e that seeds a month, checks conflict highlighting, and confirms events survive a reload
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```
