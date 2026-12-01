@@ -39,7 +39,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | 2 | Intermediate | ✅ Complete — **33 / 33** |
 | 3 | Advanced | ✅ Complete — **20 / 20** |
 
-**Source 2 — [karan/Projects](https://github.com/karan/Projects) — 🚧 In progress (80 built)**
+**Source 2 — [karan/Projects](https://github.com/karan/Projects) — 🚧 In progress (81 built)**
 
 | Category | Status |
 | --- | --- |
@@ -53,7 +53,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | Threading | ✅ Complete — **2 / 2** |
 | Web | ✅ Complete — **9 / 9** |
 | Files | ✅ Complete — **6 / 6** |
-| Databases | 🚧 In progress — **3 / 7** |
+| Databases | 🚧 In progress — **4 / 7** |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1561,6 +1561,34 @@ plus a Playwright end-to-end run that confirms the region subtotals and the pivo
 grand total render in-browser (next: Event Scheduler and Calendar, Budget
 Tracker, TV Show Tracker, Travel Planner System).
 
+Day 170 (2026-12-01) answers the next entry, an **Event Scheduler and Calendar**
+(*"create / view / edit / delete calendar events"*). The easy version is a list
+of appointments; the honest version is the three things that make a calendar
+real, all in one dependency-free engine (`calendar-core.js`). **Trap 1: a
+repeating event is one stored row, and COUNT/UNTIL belong to the rule, not the
+window you're viewing** — a weekly event is kept as a start date plus a rule and
+*expanded* into occurrences on demand, but you cannot just generate inside the
+window and cap the list, because "12 times" / "until March" count against the
+rule's own sequence from its start; the engine walks that sequence, applies the
+limit there, and only then clips to the window, so a daily event with `count: 3`
+from Jan 1 shows **zero** occurrences in a window starting Jan 5 (not three),
+monthly-on-the-31st skips February rather than rolling to the 1st, and yearly
+Feb 29 appears only in leap years. **Trap 2: overlap is a half-open interval test
+and midnight isn't special** — two events conflict iff `aStart < bEnd &&
+bStart < aEnd` (strict, so back-to-back meetings don't clash), and every
+occurrence carries an **absolute minute timestamp** (`day × 1440 + minutes`) so a
+23:00–01:00 event correctly clashes with the next morning while two "10:00"
+events on different days don't. **Trap 3: editing one occurrence must not edit the
+series** — "skip this Tuesday" records an exception date and "edit just this one"
+writes an override keyed by the occurrence's original date, both leaving the
+master rule intact, while "the whole series" is a separate path. The engine backs
+a browser calendar (month grid, day agenda, add/edit form with a live recurrence
+preview and a this-one-vs-series choice, conflict highlighting, `localStorage`),
+a Node CLI (`add`, `day`, `agenda`, `month`, `conflicts`, `skip`, `delete`,
+`seed`), and **170 Node checks** plus a Playwright end-to-end run that seeds a
+calendar, detects a conflict, skips one occurrence and confirms the series
+survives a reload (next: Budget Tracker, TV Show Tracker, Travel Planner System).
+
 ## Projects built so far
 
 | # | Project | Tier | Date |
@@ -1734,6 +1762,7 @@ Tracker, TV Show Tracker, Travel Planner System).
 | 167 | [SQL Query Analyzer](./projects/phase2-databases/sql-query-analyzer/) | Databases · Source 2 | 2026-11-24 |
 | 168 | [Remote SQL Tool](./projects/phase2-databases/remote-sql-tool/) | Databases · Source 2 | 2026-11-25 |
 | 169 | [Report Generator](./projects/phase2-databases/report-generator/) | Databases · Source 2 | 2026-11-28 |
+| 170 | [Event Scheduler and Calendar](./projects/phase2-databases/event-scheduler/) | Databases · Source 2 | 2026-12-01 |
 
 ## Repository layout
 

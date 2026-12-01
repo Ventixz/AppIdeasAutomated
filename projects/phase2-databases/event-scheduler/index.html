@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Scheduler and Calendar</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Event Scheduler and Calendar</h1>
+  <p class="tag">
+    Create, view, edit and delete calendar events — with repeating events,
+    single-occurrence exceptions, and conflict detection. Built by an automated
+    <a href="https://claude.com/claude-code">Claude Code</a> routine from the
+    <a href="https://github.com/karan/Projects">karan/Projects</a> Databases list.
+    Events are stored in your browser (localStorage); the same engine runs a
+    <code>node cli.js</code> and <code>node tests.js</code>.
+  </p>
+</header>
+
+<main>
+  <div class="layout">
+    <!-- left: month calendar -->
+    <section class="panel">
+      <div class="cal-bar">
+        <span class="month-label" id="month-label">—</span>
+        <button class="ghost small" id="prev">‹ Prev</button>
+        <button class="ghost small" id="today-btn">Today</button>
+        <button class="ghost small" id="next">Next ›</button>
+      </div>
+      <div class="grid" id="dow-row"></div>
+      <div class="grid" id="month-grid" style="margin-top:4px"></div>
+      <p class="hint">Click a day to see its agenda and add events. <span id="seed-wrap"><button class="small ghost" id="seed-btn">Load sample calendar</button></span></p>
+    </section>
+
+    <!-- right: day agenda + form -->
+    <aside>
+      <section class="panel">
+        <h2 style="display:flex;align-items:center;gap:.5rem">Day
+          <button class="primary small" id="new-btn" style="margin-left:auto">+ New event</button>
+        </h2>
+        <div id="agenda"></div>
+      </section>
+
+      <section class="panel" id="form-panel" hidden>
+        <h2 id="form-title">New event</h2>
+        <form id="event-form">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="f-subject">Subject *</label>
+              <input id="f-subject" required placeholder="e.g. Team standup">
+            </div>
+            <div class="field">
+              <label for="f-date">Date *</label>
+              <input id="f-date" type="date" required>
+            </div>
+            <div class="field">
+              <label for="f-location">Location</label>
+              <input id="f-location" placeholder="optional">
+            </div>
+            <div class="field">
+              <label for="f-start">Start</label>
+              <input id="f-start" type="time" value="09:00">
+            </div>
+            <div class="field">
+              <label for="f-end">End</label>
+              <input id="f-end" type="time" value="10:00">
+            </div>
+            <div class="field full">
+              <label><input type="checkbox" id="f-allday" style="width:auto"> All-day event</label>
+            </div>
+            <div class="field full">
+              <label for="f-repeat">Repeat</label>
+              <select id="f-repeat">
+                <option value="">Does not repeat</option>
+                <option value="DAILY">Daily</option>
+                <option value="WEEKLY">Weekly</option>
+                <option value="MONTHLY">Monthly</option>
+                <option value="YEARLY">Yearly</option>
+              </select>
+            </div>
+            <div class="repeat-opts" id="repeat-opts">
+              <div class="field">
+                <label for="f-interval">Every</label>
+                <input id="f-interval" type="number" min="1" value="1">
+              </div>
+              <div class="field">
+                <label for="f-end-mode">Ends</label>
+                <select id="f-end-mode">
+                  <option value="never">Never</option>
+                  <option value="count">After N times</option>
+                  <option value="until">On a date</option>
+                </select>
+              </div>
+              <div class="field" id="count-field" hidden>
+                <label for="f-count">Count</label>
+                <input id="f-count" type="number" min="1" value="10">
+              </div>
+              <div class="field" id="until-field" hidden>
+                <label for="f-until">Until</label>
+                <input id="f-until" type="date">
+              </div>
+              <div class="field full" id="byday-field" hidden>
+                <label>On days</label>
+                <div class="dow-pick" id="byday"></div>
+              </div>
+            </div>
+          </div>
+          <p class="hint" id="form-hint"></p>
+          <div class="form-actions">
+            <button type="submit" class="primary" id="save-btn">Save event</button>
+            <button type="button" class="ghost" id="cancel-btn">Cancel</button>
+          </div>
+        </form>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <p>One dependency-free engine (<code>calendar-core.js</code>) drives this page, a
+  terminal CLI and 170 tests. See the project README for how recurrence expansion,
+  single-occurrence exceptions and half-open conflict detection actually work.</p>
+</footer>
+
+<script src="calendar-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
