@@ -319,6 +319,6 @@ this section next, one project per day. Populated from the
 - [x] Remote SQL Tool — 2026-11-25
 - [x] Report Generator — 2026-11-28
 - [x] Event Scheduler and Calendar — 2026-12-01
-- [ ] Budget Tracker
+- [x] Budget Tracker — 2026-12-02
 - [ ] TV Show Tracker
 - [ ] Travel Planner System
