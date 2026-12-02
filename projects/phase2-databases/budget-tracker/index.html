@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget Tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Budget Tracker</h1>
+  <p class="tag">
+    Track income and expenses, set monthly category budgets, and watch budget
+    vs. actual — with money stored as exact integer cents (never a float) and
+    lossless CSV import/export. Built by an automated
+    <a href="https://claude.com/claude-code">Claude Code</a> routine from the
+    <a href="https://github.com/karan/Projects">karan/Projects</a> Databases list.
+    Your data stays in this browser (localStorage); the same engine runs a
+    <code>node cli.js</code> and <code>node tests.js</code>.
+  </p>
+</header>
+
+<main>
+  <div class="toolbar">
+    <button id="seed" class="btn">Load sample budget</button>
+    <label class="monthpick">Month
+      <input type="month" id="monthInput">
+    </label>
+    <span class="spacer"></span>
+    <button id="exportBtn" class="btn ghost">Export CSV</button>
+    <label class="btn ghost filelabel">Import CSV
+      <input type="file" id="importFile" accept=".csv,text/csv" hidden>
+    </label>
+    <button id="clearAll" class="btn danger ghost">Clear all</button>
+  </div>
+
+  <section class="cards" id="cards"></section>
+
+  <div class="layout">
+    <div class="col">
+      <div class="panel">
+        <h2>Add a transaction</h2>
+        <form id="txnForm" class="txnform">
+          <div class="row">
+            <label>Date <input type="date" id="f-date" required></label>
+            <label>Kind
+              <select id="f-kind">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </label>
+            <label>Amount <input type="text" id="f-amount" placeholder="12.34" inputmode="decimal" required></label>
+          </div>
+          <div class="row">
+            <label class="grow">Category
+              <input type="text" id="f-category" list="catlist" placeholder="Food" autocomplete="off">
+              <datalist id="catlist"></datalist>
+            </label>
+            <label class="grow">Note <input type="text" id="f-note" placeholder="optional"></label>
+          </div>
+          <div class="row">
+            <button type="submit" class="btn primary" id="submitBtn">Add transaction</button>
+            <button type="button" class="btn ghost" id="cancelEdit" hidden>Cancel edit</button>
+            <span id="formMsg" class="formmsg"></span>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panelhead">
+          <h2>Transactions</h2>
+          <div class="filters">
+            <input type="search" id="search" placeholder="filter notes / category…">
+            <select id="kindFilter">
+              <option value="">all</option>
+              <option value="expense">expenses</option>
+              <option value="income">income</option>
+            </select>
+            <label class="chk"><input type="checkbox" id="monthOnly" checked> this month only</label>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table id="txnTable">
+            <thead>
+              <tr><th>Date</th><th>Category</th><th>Note</th><th class="num">Amount</th><th></th></tr>
+            </thead>
+            <tbody id="txnBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="panel">
+        <h2>Budget vs. actual <span class="submon" id="budgetMonthLabel"></span></h2>
+        <label class="chk prorate"><input type="checkbox" id="prorateChk"> prorate to today</label>
+        <div id="budgetReport" class="budgetreport"></div>
+        <form id="budgetForm" class="budgetform">
+          <input type="text" id="b-cat" placeholder="category" list="catlist" autocomplete="off">
+          <input type="text" id="b-limit" placeholder="monthly limit" inputmode="decimal">
+          <button class="btn" type="submit">Set budget</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>By category <span class="submon" id="catMonthLabel"></span></h2>
+        <div id="catBreakdown" class="catbreak"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Monthly net</h2>
+        <div id="monthlyChart" class="monthly"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="footnote">
+    Everything here is computed by <code>budget-core.js</code> — the same module
+    the CLI and test suite use. Money is kept as integer cents, so a thousand
+    $0.10 expenses sum to exactly $100.00.
+  </p>
+</main>
+
+<script src="budget-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

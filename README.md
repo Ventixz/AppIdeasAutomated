@@ -39,7 +39,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | 2 | Intermediate | ✅ Complete — **33 / 33** |
 | 3 | Advanced | ✅ Complete — **20 / 20** |
 
-**Source 2 — [karan/Projects](https://github.com/karan/Projects) — 🚧 In progress (81 built)**
+**Source 2 — [karan/Projects](https://github.com/karan/Projects) — 🚧 In progress (82 built)**
 
 | Category | Status |
 | --- | --- |
@@ -53,7 +53,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | Threading | ✅ Complete — **2 / 2** |
 | Web | ✅ Complete — **9 / 9** |
 | Files | ✅ Complete — **6 / 6** |
-| Databases | 🚧 In progress — **4 / 7** |
+| Databases | 🚧 In progress — **5 / 7** |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1589,6 +1589,36 @@ a Node CLI (`add`, `day`, `agenda`, `month`, `conflicts`, `skip`, `delete`,
 calendar, detects a conflict, skips one occurrence and confirms the series
 survives a reload (next: Budget Tracker, TV Show Tracker, Travel Planner System).
 
+Day 171 (2026-12-02) answers the next entry, a **Budget Tracker** (*"keep track
+of expenses and income … allow import/export of data to CSV/Excel"*). The easy
+version is a list of amounts you add up; the honest version is the three things
+that make a money tool trustworthy, all in one dependency-free engine
+(`budget-core.js`). **Trap 1: money is integer cents, never a float** — because
+`0.1 + 0.2` is `0.30000000000000004` and `parseFloat("12.34") * 100` is
+`1233.9999…`, every amount is stored as a whole number of cents and strings like
+`"$1,234.56"` are parsed by splitting on the decimal point and reading the digits,
+never by multiplying a float, so **a thousand `$0.10` expenses sum to exactly
+`$100.00`** and `parseMoney(formatMoney(c)) === c` for every value. **Trap 2: CSV
+must round-trip losslessly (RFC-4180)** — a note like `lunch, "the usual"` has a
+comma *and* a quote, so fields that contain a comma, quote or newline are quoted
+with embedded quotes doubled, and the importer is a character-by-character state
+machine that reverses it exactly (quoted commas, doubled quotes, embedded
+newlines, CRLF or LF), so **`import(export(x))` reconstructs `x`**; it also accepts
+reordered/aliased headers and reports per-row errors without aborting. **Trap 3:
+budget vs. actual is period-aware and a mid-month check must prorate** — comparing
+a half-month of spending against a full month's limit lies, so `report 2026-01
+--asof 2026-01-15` scales each limit by `15/31` *and* clips spending to the same
+date for an honest pace comparison, while income inside a budgeted category is
+correctly ignored and a category with spend but no budget shows an `Infinity`
+percentage rather than dividing by zero. The engine backs a browser UI (summary
+cards, add/edit form, filterable table, budget bars that redden when you blow the
+limit, a category breakdown, a monthly-net chart, CSV import/export,
+`localStorage`), a Node CLI (`add`, `list`, `balance`, `summary`, `categories`,
+`budget`, `report`, `export`, `import`), and **162 Node checks** plus a Playwright
+end-to-end run that seeds a budget, confirms the over-budget flag, adds a
+transaction and checks it survives a reload (next: TV Show Tracker, Travel Planner
+System).
+
 ## Projects built so far
 
 | # | Project | Tier | Date |
@@ -1763,6 +1793,7 @@ survives a reload (next: Budget Tracker, TV Show Tracker, Travel Planner System)
 | 168 | [Remote SQL Tool](./projects/phase2-databases/remote-sql-tool/) | Databases · Source 2 | 2026-11-25 |
 | 169 | [Report Generator](./projects/phase2-databases/report-generator/) | Databases · Source 2 | 2026-11-28 |
 | 170 | [Event Scheduler and Calendar](./projects/phase2-databases/event-scheduler/) | Databases · Source 2 | 2026-12-01 |
+| 171 | [Budget Tracker](./projects/phase2-databases/budget-tracker/) | Databases · Source 2 | 2026-12-02 |
 
 ## Repository layout
 
