@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV Show Tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>📺 TV Show Tracker</h1>
+  <div class="topbar-actions">
+    <label class="today">as of
+      <input type="date" id="today">
+    </label>
+    <button id="sampleBtn" class="ghost">Load sample library</button>
+    <button id="exportBtn" class="ghost">Export CSV</button>
+    <label class="ghost filebtn">Import CSV<input type="file" id="importFile" accept=".csv,text/csv" hidden></label>
+  </div>
+</header>
+
+<main>
+  <section class="cards" id="statCards"></section>
+
+  <div class="columns">
+    <!-- left: library -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Library</h2>
+        <input type="search" id="search" placeholder="Search shows…" autocomplete="off">
+      </div>
+
+      <details class="addshow">
+        <summary>+ Add a show</summary>
+        <form id="showForm" class="grid-form">
+          <label>Title<input id="sTitle" required></label>
+          <label>Network<input id="sNetwork" placeholder="e.g. HBO"></label>
+          <label>Status
+            <select id="sStatus">
+              <option value="running">running</option>
+              <option value="ended">ended</option>
+              <option value="upcoming">upcoming</option>
+            </select>
+          </label>
+          <label>Genre<input id="sGenre" placeholder="optional"></label>
+          <button type="submit">Add show</button>
+        </form>
+      </details>
+
+      <ul id="showList" class="showlist"></ul>
+    </section>
+
+    <!-- middle: selected show detail -->
+    <section class="panel" id="detailPanel">
+      <div id="detailEmpty" class="empty">Select a show to see its episodes.</div>
+      <div id="detail" hidden>
+        <div class="panel-head">
+          <h2 id="dTitle"></h2>
+          <button id="removeShowBtn" class="danger ghost" title="Remove this show">Remove</button>
+        </div>
+        <p id="dMeta" class="meta"></p>
+        <div class="progress"><div class="progress-fill" id="dProgressFill"></div><span id="dProgressText"></span></div>
+        <p id="dNext" class="nextup"></p>
+
+        <details class="addshow">
+          <summary>+ Add an episode</summary>
+          <form id="epForm" class="grid-form">
+            <label>Season<input id="eSeason" type="number" min="0" value="1" required></label>
+            <label>Number<input id="eNumber" type="number" min="0" value="1" required></label>
+            <label>Title<input id="eTitle" placeholder="optional"></label>
+            <label>Air date<input id="eDate" type="date"></label>
+            <label>Runtime (min)<input id="eRuntime" type="number" min="0" placeholder="0"></label>
+            <button type="submit">Add episode</button>
+          </form>
+        </details>
+
+        <table class="eptable">
+          <thead><tr><th></th><th>Ep</th><th>Air date</th><th>Title</th><th></th></tr></thead>
+          <tbody id="epBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- right: schedule + reminders -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>This week</h2>
+        <label class="inline">next
+          <input type="number" id="windowDays" min="1" max="60" value="7" class="numsm"> days
+        </label>
+      </div>
+      <div id="schedule" class="schedule"></div>
+
+      <div class="panel-head reminder-head">
+        <h2>Reminders</h2>
+        <label class="inline">lead
+          <input type="number" id="leadDays" min="0" max="30" value="1" class="numsm"> d
+        </label>
+      </div>
+      <p class="hint">Episodes airing soon that you haven't watched. “Send” records them so they won't nag again.</p>
+      <div id="reminders" class="reminders"></div>
+      <button id="sendRemindersBtn" class="primary" hidden>Send reminders</button>
+    </section>
+  </div>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="tracker-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -39,7 +39,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | 2 | Intermediate | ✅ Complete — **33 / 33** |
 | 3 | Advanced | ✅ Complete — **20 / 20** |
 
-**Source 2 — [karan/Projects](https://github.com/karan/Projects) — 🚧 In progress (82 built)**
+**Source 2 — [karan/Projects](https://github.com/karan/Projects) — 🚧 In progress (83 built)**
 
 | Category | Status |
 | --- | --- |
@@ -53,7 +53,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | Threading | ✅ Complete — **2 / 2** |
 | Web | ✅ Complete — **9 / 9** |
 | Files | ✅ Complete — **6 / 6** |
-| Databases | 🚧 In progress — **5 / 7** |
+| Databases | 🚧 In progress — **6 / 7** |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1619,6 +1619,35 @@ end-to-end run that seeds a budget, confirms the over-budget flag, adds a
 transaction and checks it survives a reload (next: TV Show Tracker, Travel Planner
 System).
 
+Day 172 (2026-12-03) answers the next entry, a **TV Show Tracker** (*search
+online TV-guide sites for a show's air dates, save them to a database, and send an
+email reminder before a show airs*). The easy version is a checklist of shows; the
+honest version is the three things that make an air-date tracker correct, all in
+one dependency-free engine (`tracker-core.js`). **Trap 1: "what do I watch next"
+follows `(season, number)`, not air date** — a between-seasons special can air
+*after* a later regular episode and a re-run pilot gets a newer date, so ordering
+by air date sends you to the wrong place; `nextUnwatched` walks production order,
+and the tests pin a show whose S00 special has the latest date of all still
+reporting S00E01 → S01E01 → S01E02 → S02E01. **Trap 2: schedule math is
+timezone-free integer date arithmetic** — subtracting two `Date` objects across a
+DST boundary gives 6 days 23 hours, not 7, so dates are date-only `YYYY-MM-DD`
+strings and every span goes through a day ordinal (Hinnant's civil-date
+algorithm); `addDays`/`daysBetween` are exact inverses across 2,000+ consecutive
+days, and the "next N days" window is an inclusive `[asOf, asOf+days]` range.
+**Trap 3: reminders fire exactly once** — the requirement hiding in "remind me
+before it airs" is *don't send it twice*, so the reminder log lives in the store:
+`dueReminders` is a pure read and `sendReminders` records each episode as
+reminded, so a repeat call for the same window returns nothing, widening the
+window fires only the newly-eligible episode, and marking an episode watched pulls
+it from the queue. The engine backs a browser UI (stat cards, searchable library
+with progress bars, an episode table with watch toggles and "next up", a by-date
+schedule, a reminder queue with a Send button, CSV import/export, `localStorage`),
+a Node CLI (`add-show`, `add-ep`, `watch`, `catchup`, `next`, `upcoming`,
+`reminders`, `export`, `import`, `stats`), and **103 Node checks** covering the
+ordering trap, the ordinal date inverses, the inclusive schedule window, the
+fire-once reminder lifecycle and the RFC-4180 CSV round-trip (next: Travel Planner
+System).
+
 ## Projects built so far
 
 | # | Project | Tier | Date |
@@ -1794,6 +1823,7 @@ System).
 | 169 | [Report Generator](./projects/phase2-databases/report-generator/) | Databases · Source 2 | 2026-11-28 |
 | 170 | [Event Scheduler and Calendar](./projects/phase2-databases/event-scheduler/) | Databases · Source 2 | 2026-12-01 |
 | 171 | [Budget Tracker](./projects/phase2-databases/budget-tracker/) | Databases · Source 2 | 2026-12-02 |
+| 172 | [TV Show Tracker](./projects/phase2-databases/tv-show-tracker/) | Databases · Source 2 | 2026-12-03 |
 
 ## Repository layout
 
