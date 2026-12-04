@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV Show Tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>TV Show Tracker</h1>
+  <p class="tag">
+    Track the shows you're watching, where you are in each (<code>SxxEyy</code>
+    across seasons of different lengths), when the next episode airs and on which
+    channel — with timezone-correct airtimes and "about to start" reminders that
+    fire once. Built by an automated
+    <a href="https://claude.com/claude-code">Claude Code</a> routine from the
+    <a href="https://github.com/karan/Projects">karan/Projects</a> Databases list.
+    Your library stays in this browser (localStorage); the same engine runs a
+    <code>node cli.js</code> and <code>node tests.js</code>.
+  </p>
+</header>
+
+<main>
+  <div class="toolbar">
+    <button id="seed" class="btn">Load sample library</button>
+    <label class="nowpick">“Now”
+      <input type="datetime-local" id="nowInput" title="Pretend the current time is this (local to the picker). Reminders and airings are computed against it.">
+    </label>
+    <button id="nowReset" class="btn ghost" title="Use the real clock">Live</button>
+    <span class="spacer"></span>
+    <button id="exportBtn" class="btn ghost">Export CSV</button>
+    <label class="filelabel btn ghost">Import CSV
+      <input type="file" id="importFile" accept=".csv,text/csv" hidden>
+    </label>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="k">Shows</div><div class="v" id="cShows">0</div></div>
+    <div class="card"><div class="k">Watching</div><div class="v" id="cWatching">0</div></div>
+    <div class="card"><div class="k">Episodes watched</div><div class="v" id="cWatched">0</div></div>
+    <div class="card"><div class="k">Caught up</div><div class="v" id="cCaught">0</div></div>
+  </div>
+
+  <section class="panel" id="reminderPanel" hidden>
+    <h2>⏰ About to start</h2>
+    <ul id="reminderList" class="reminders"></ul>
+  </section>
+
+  <div class="columns">
+    <section class="panel">
+      <h2>Add a show</h2>
+      <form id="form" class="form">
+        <label class="full">Title<input name="title" required placeholder="e.g. Severance"></label>
+        <label>Channel<input name="channel" placeholder="e.g. HBO"></label>
+        <label>Timezone offset
+          <select name="offset">
+            <option value="-480">UTC-08 (PT)</option>
+            <option value="-420">UTC-07 (MT)</option>
+            <option value="-360">UTC-06 (CT)</option>
+            <option value="-300" selected>UTC-05 (ET)</option>
+            <option value="0">UTC</option>
+            <option value="60">UTC+01</option>
+            <option value="330">UTC+05:30 (IST)</option>
+            <option value="540">UTC+09 (JST)</option>
+          </select>
+        </label>
+        <label>Airs on
+          <select name="airWeekday">
+            <option value="">— none —</option>
+            <option value="0">Sunday</option><option value="1">Monday</option>
+            <option value="2">Tuesday</option><option value="3">Wednesday</option>
+            <option value="4">Thursday</option><option value="5">Friday</option>
+            <option value="6">Saturday</option>
+          </select>
+        </label>
+        <label>at<input name="airTime" type="time" value="21:00"></label>
+        <label class="full">Episodes per season <span class="hint">space-separated, e.g. <code>9 10 8</code></span>
+          <input name="seasons" placeholder="9 10 8" required></label>
+        <label>Episodes watched<input name="watched" type="number" min="0" value="0"></label>
+        <label>Premiere (S01E01 date)<input name="premiere" type="date"></label>
+        <label>Reminder lead (min)<input name="leadMinutes" type="number" min="0" value="30"></label>
+        <label>Status
+          <select name="status">
+            <option value="watching">watching</option><option value="planned">planned</option>
+            <option value="paused">paused</option><option value="completed">completed</option>
+            <option value="dropped">dropped</option>
+          </select>
+        </label>
+        <label class="full">Note<input name="note" placeholder="optional"></label>
+        <div class="form-actions full">
+          <button type="submit" class="btn primary" id="submitBtn">Add show</button>
+          <button type="button" class="btn ghost" id="cancelEdit" hidden>Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Upcoming <span class="submon">— next 14 days</span></h2>
+      <ul id="upcomingList" class="upcoming"><li class="empty">No scheduled airings.</li></ul>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="list-head">
+      <h2>Library</h2>
+      <label class="filter">Filter
+        <select id="statusFilter">
+          <option value="">all</option>
+          <option value="watching">watching</option><option value="planned">planned</option>
+          <option value="paused">paused</option><option value="completed">completed</option>
+          <option value="dropped">dropped</option>
+        </select>
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table id="table">
+        <thead><tr>
+          <th>Show</th><th>Channel</th><th>Schedule</th><th>Progress</th>
+          <th>Next up</th><th>Next airing</th><th class="r">Actions</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="emptyMsg" hidden>No shows yet — click <b>Load sample library</b> or add one above.</p>
+  </section>
+
+  <p class="foot">
+    Dependency-free. One engine (<code>tv-core.js</code>) powers this page, the
+    CLI and the tests. See <code>README.md</code> for the three things that are
+    actually hard here.
+  </p>
+</main>
+
+<script src="tv-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
