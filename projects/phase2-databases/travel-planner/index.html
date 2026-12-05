@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travel Planner System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Travel Planner System</h1>
+  <p class="tag">
+    Enter where you're going, when, and how much you can spend — the planner
+    generates a day-by-day itinerary telling you <em>where to go and what to
+    do</em>. It tiles your dates across cities with no gaps, splits the budget to
+    the exact cent, and fills each day with the activities that best match your
+    interests while fitting both the hours and the money available — never
+    repeating one. Built by an automated
+    <a href="https://claude.com/claude-code">Claude Code</a> routine from the
+    <a href="https://github.com/karan/Projects">karan/Projects</a> Databases list.
+    Your trip stays in this browser (localStorage); the same engine runs a
+    <code>node cli.js</code> and <code>node tests.js</code>.
+  </p>
+</header>
+
+<main>
+  <div class="layout">
+    <!-- form -->
+    <form id="form" class="panel" autocomplete="off">
+      <h2>Your trip</h2>
+      <label class="field"><span>Trip name</span>
+        <input type="text" id="name" value="Euro trip"></label>
+      <div class="row2">
+        <label class="field"><span>Start date</span>
+          <input type="date" id="start" value="2026-06-01"></label>
+        <label class="field"><span>Nights</span>
+          <input type="number" id="nights" min="1" value="6"></label>
+      </div>
+      <label class="field"><span>Cities (name:weight, comma-separated — weight sets how many nights each gets)</span>
+        <textarea id="cities">Paris:2, Rome:1</textarea></label>
+      <div class="row2">
+        <label class="field"><span>Total budget ($)</span>
+          <input type="text" id="budget" value="3000"></label>
+        <label class="field"><span>Hours / full day</span>
+          <input type="number" id="hours" min="1" max="16" step="0.5" value="8"></label>
+      </div>
+      <label class="field"><span>Interests (tap to toggle — matched activities score higher)</span></label>
+      <div class="chips" id="chips"></div>
+      <div class="btnrow">
+        <button type="submit" class="btn">Plan my trip</button>
+        <button type="button" class="btn ghost small" id="sample">Load sample</button>
+      </div>
+      <div class="err" id="err"></div>
+    </form>
+
+    <!-- output -->
+    <section>
+      <div id="out"><div class="empty">Fill in your trip and hit <strong>Plan my trip</strong>.</div></div>
+    </section>
+  </div>
+
+  <p class="foot-note">
+    The catalogue knows: <span id="catcities"></span>. Add your own cities too —
+    unknown ones just come back as free time. Export your itinerary with the
+    buttons above the plan.
+  </p>
+</main>
+
+<script src="planner-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

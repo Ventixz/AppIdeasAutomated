@@ -321,4 +321,29 @@ this section next, one project per day. Populated from the
 - [x] Event Scheduler and Calendar — 2026-12-01
 - [x] Budget Tracker — 2026-12-02
 - [x] TV Show Tracker — 2026-12-04
-- [ ] Travel Planner System
+- [x] Travel Planner System — 2026-12-05
+
+**Databases complete — all 7 projects built. Databases was the final category in
+[karan/Projects](https://github.com/karan/Projects), so Source 2 is now finished
+in full.**
+
+---
+
+## Source 2 complete — karan/Projects is exhausted
+
+Every category of [karan/Projects](https://github.com/karan/Projects) has been
+built: Numbers (22), Classic Algorithms (4), Graph (5), Data Structures (1),
+Text (12), Networking (7), Classes (10), Threading (2), Web (9), Files (6) and
+Databases (7) — **85 projects** across the whole list, on top of the 88 from
+Source 1 (app-ideas). There is nothing left to check off here.
+
+Per the routine's standing instruction ("once you run out, find another project
+repo that gives you tasks or projects to do"), the **next run picks a third
+source** — a new "list of projects to build" repository — and continues from the
+top with the same one-project-per-day, easiest-level-first rules. Candidate
+sources to evaluate on the next run (practical, task-list style, beginner-friendly
+entry points): [practical-tutorials/project-based-learning](https://github.com/practical-tutorials/project-based-learning),
+[codecrafters-io/build-your-own-x](https://github.com/codecrafters-io/build-your-own-x),
+and [tuvtran/project-based-learning](https://github.com/tuvtran/project-based-learning).
+The next run should choose one, add a **Phase 3** section below, and build its
+first project.

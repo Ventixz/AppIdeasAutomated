@@ -39,7 +39,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | 2 | Intermediate | ✅ Complete — **33 / 33** |
 | 3 | Advanced | ✅ Complete — **20 / 20** |
 
-**Source 2 — [karan/Projects](https://github.com/karan/Projects) — 🚧 In progress (83 built)**
+**Source 2 — [karan/Projects](https://github.com/karan/Projects) — ✅ COMPLETE (85 / 85)**
 
 | Category | Status |
 | --- | --- |
@@ -53,7 +53,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | Threading | ✅ Complete — **2 / 2** |
 | Web | ✅ Complete — **9 / 9** |
 | Files | ✅ Complete — **6 / 6** |
-| Databases | 🚧 In progress — **6 / 7** |
+| Databases | ✅ Complete — **7 / 7** |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1650,6 +1650,44 @@ checks** plus a Playwright end-to-end run that seeds a library, renders the tabl
 and upcoming airings, and advances an episode with no console errors (next: Travel
 Planner System — the last entry in the Databases category).
 
+Day 173 (2026-12-05) answers the final Databases entry, a **Travel Planner
+System** (*"takes traveling information from the user like what place, how much
+money etc and generates a travelling plan telling him where to go and what to
+do"*). The easy version is a text box you type an itinerary into; the honest
+version is the three things that make a generated plan correct, all in one
+dependency-free engine (`planner-core.js`). **Trap 1: the calendar must tile
+exactly** — a trip of N nights is N+1 days, and those days must be partitioned
+across the cities with *no gap and no overlap* (every date in exactly one city,
+the change-over flagged as a transfer); the naive `days / cities` loses the
+remainder (a 7-night, 3-city trip silently drops a night), so nights are
+apportioned (each city ≥ 1) and `buildDays` walks night-by-night emitting N+1
+**contiguous integer epoch-days** (Hinnant's algorithm, never the host `Date`) —
+proven over 200 random trips to sum exactly, keep each city a contiguous block,
+and cross the year boundary right. **Trap 2: a split always leaves a remainder,
+and it must not vanish** — three equal ways of `$100.00` is `$33.33 × 3 =
+$99.99`, a cent gone, so the budget is split by the **largest-remainder (Hamilton)
+method in integer cents** (floors plus the leftover to the biggest remainders,
+deterministic tie-break), summing to *exactly* the total; the same routine spreads
+the activities allowance across days by free time and allocates nights across
+cities, with a 400-case property test pinning the exact sums. **Trap 3: "what to
+do today" is a knapsack with two caps at once** — each day has an hours budget
+*and* a money budget, and a greedy "take the highest-scoring thing first" is
+provably wrong (it grabs one long headliner and nothing else fits, when two short
+activities would score more), so the engine finds the **exact optimum** over the
+day's candidate shortlist under *both* constraints, maximising interest-match and
+never repeating an activity across the trip. The engine backs a browser UI (trip
+form with interest chips, summary cards, a budget panel whose bars show estimated
+spend vs each category's allowance, a day-by-day itinerary with transfer tags,
+CSV/MD/JSON export, `localStorage`), a Node CLI (`new`, `set`, `show`, `plan` with
+text/md/csv/json output, `cities`), and **140 Node checks** plus a Playwright
+end-to-end run that plans a 7-day trip, loads a 10-day sample and confirms a tiny
+budget is flagged over. **This completes the Databases category — all 7 projects
+built — and with it the whole of [karan/Projects](https://github.com/karan/Projects)
+(Source 2, 85 projects across 11 categories).** The source is now exhausted; per
+the routine's rules the next run picks a **third source** — a new "list of
+projects to build" repository — and carries on from the top (see
+[`PROGRESS.md`](./PROGRESS.md) for the shortlist).
+
 ## Projects built so far
 
 | # | Project | Tier | Date |
@@ -1826,6 +1864,7 @@ Planner System — the last entry in the Databases category).
 | 170 | [Event Scheduler and Calendar](./projects/phase2-databases/event-scheduler/) | Databases · Source 2 | 2026-12-01 |
 | 171 | [Budget Tracker](./projects/phase2-databases/budget-tracker/) | Databases · Source 2 | 2026-12-02 |
 | 172 | [TV Show Tracker](./projects/phase2-databases/tv-show-tracker/) | Databases · Source 2 | 2026-12-04 |
+| 173 | [Travel Planner System](./projects/phase2-databases/travel-planner/) | Databases · Source 2 | 2026-12-05 |
 
 ## Repository layout
 
@@ -1930,6 +1969,7 @@ projects/
     remote-sql-tool/          # run SQL on a REMOTE server = the wire protocol: PostgreSQL v3 hand-written (no pg/libpq, SCRAM-SHA-256 crypto hand-written too). Framing is off-by-four twice (length counts itself not the type byte; StartupMessage has no type byte) over chunked TCP; auth is a protocol not a compare (MD5 salted double-hash; SCRAM four-message PBKDF2 challenge, password never sent, server signature verified back — pinned to the RFC 7677 vector, server side implemented too for a real browser round trip); a DataRow is bytes typed by the RowDescription's OID and NULL (len -1) ≠ '' (len 0). One core drives a browser UI with a live protocol trace, a Node CLI (--demo or real TCP, password from PGPASSWORD), 92 Node checks + a Playwright e2e
     sql-query-analyzer/       # enter a query, run it against a local DB, get told how to make it faster — with NO SQL library (no sql.js/WASM SQLite/parser generator), the whole pipeline hand-written: tokenize→parse(recursive descent→AST)→plan+execute→analyze. SQL is parsed, not split on keywords — a keyword can sit inside a string literal ('see the WHERE clause'), <= is one operator, and a OR b AND c means a OR (b AND c) since AND binds tighter, so there's a real tokenizer (string recognised whole before it looks for keywords) and a precedence-climbing recursive-descent parser (tests: keywords in a string aren't keywords, 'O''Brien' round-trips, 2+3*4==14); "more efficient" is MEASURED not asserted — the executor counts rows examined per operator, so WHERE city='Berlin' full-scans 5000 rows but becomes an index lookup over ~833 once you add the index, and the analyzer computes that before/after from the live data + ships runnable CREATE INDEX DDL, while refusing to promise an index for non-sargable predicates (UPPER(col)=…, LIKE '%x', range on a hash index) and saying why; a join's cost is a product — n×m nested loop collapses to ~n only if the inner side is index-probed on the join key, so the planner picks index-join vs scan-join and suggests the exact inner column (100×1000 join drops from ~100k rows examined to a tenth). One dependency-free core behind a browser UI with result grid, annotated execution plan and one-click Apply-&-re-run suggestions, 69 Node checks, plus a Playwright end-to-end check that applies an index in-browser and watches rows examined fall 5000→833
     tv-show-tracker/          # track shows, where you are in each, when the next episode airs + "about to start" reminders — three traps in one dependency-free core (tv-core.js): episode math across seasons of DIFFERENT lengths (progress is a flat watched-count so next-unwatched crosses S01E13→S02E01 and an empty middle season still lands right — all 42 episodes round-trip absolute↔SxxEyy); airtimes timezone-correct in integer UTC minutes computed from the civil calendar (Hinnant), never the host Date, so "Thu 21:00 ET" and nextAiringFrom(now) are exact (rolls to next week when tonight's slot passed, still catches tonight's on Thursday morning); and "about to start" reminders that fire ONCE — due only inside [airtime−lead, airtime), a fired-key log (showId@airing) so a minute-by-minute scheduler emails once while next week's airing is a fresh key, each naming the channel + episode. Backs a browser UI (Upcoming panel, amber reminder banner, library table with progress bars + one-click +1 ep, a "Now" override, CSV import/export, localStorage), a Node CLI (list/show/watched/next/upcoming/reminders --send/export/import), 188 Node checks + a Playwright e2e
+    travel-planner/           # take trip details (where, when, how much) and GENERATE an itinerary of where to go and what to do — three traps in one dependency-free core (planner-core.js): the calendar must tile EXACTLY (N nights = N+1 days partitioned across cities with no gap/overlap, transfer days flagged, dates as contiguous integer epoch-days via Hinnant never the host Date — 200 random trips proven to sum exactly with contiguous city blocks); a split always leaves a remainder that must not vanish (budget across categories / nights across cities / allowance across days by largest-remainder Hamilton in integer cents, summing to EXACTLY the total — $100/3 = 33.34/33.33/33.33, 400-case property test); and "what to do today" is a knapsack with TWO caps at once (hours AND money) where greedy-by-score is provably wrong (one long headliner blocks two short higher-scoring ones), so the day's shortlist is solved to the exact optimum maximising interest-match, no activity repeated across the trip. Honest cost estimate (nightly/day/leg rates) vs the exact budget allowance so "over budget" means something. Backs a browser UI (trip form + interest chips, estimate-vs-allowance bars, day-by-day itinerary with transfer tags, CSV/MD/JSON export, localStorage), a Node CLI (new/set/show/plan --format/cities), 140 Node checks + a Playwright e2e
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```
