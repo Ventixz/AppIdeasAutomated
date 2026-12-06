@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loading Screen — AppIdeasAutomated</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- The loading screen itself. Sits on top of everything until the page is "ready". -->
+  <div id="loader" class="loader" role="progressbar" aria-live="polite"
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+       aria-label="Loading the page">
+    <div class="loader__inner">
+      <div class="spinner" data-style="ring" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="loader__pct" id="pctLabel">0%</div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="loader__meta">
+        <span id="statusLabel">starting…</span>
+        <span id="etaLabel">ETA —</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- The "real" page that is revealed once loading finishes. -->
+  <main id="app" class="app" hidden>
+    <header class="app__head">
+      <h1>It loaded. 🎉</h1>
+      <p>This content was hidden behind the loading screen until every simulated
+         asset finished and the minimum display time had passed.</p>
+    </header>
+
+    <section class="panel">
+      <h2>What the loader does</h2>
+      <ul>
+        <li><strong>Weighted progress.</strong> The hero image counts for more
+            than a tiny JSON file, so the bar reflects real work, not file count.</li>
+        <li><strong>Smoothed bar.</strong> Each finished asset is a jump; the bar
+            eases toward it so it glides instead of snapping.</li>
+        <li><strong>Honest ETA.</strong> Time remaining is projected from the rate
+            so far.</li>
+        <li><strong>No flicker.</strong> A minimum on-screen time keeps the loader
+            from flashing on a fast load.</li>
+      </ul>
+      <p class="muted">All of this logic lives in <code>loader-core.js</code>,
+         with no DOM — the same module powers <code>cli.js</code> in a terminal.</p>
+    </section>
+
+    <div class="controls">
+      <button id="replayBtn" type="button">Replay loading screen</button>
+      <label class="spin-pick">
+        Spinner:
+        <select id="spinPick">
+          <option value="ring">ring</option>
+          <option value="dots">dots</option>
+          <option value="bars">bars</option>
+          <option value="pulse">pulse</option>
+        </select>
+      </label>
+    </div>
+  </main>
+
+  <script src="loader-core.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

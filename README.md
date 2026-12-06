@@ -13,8 +13,11 @@ scheduled Claude Code routine that runs **once a day**. On each run, Claude:
 
 The first source, worked from beginning to end, was
 [florinpop17/app-ideas](https://github.com/florinpop17/app-ideas). With all
-three of its tiers finished, the routine has moved on to a **second source** and
-keeps going (see [_What's next_](#whats-next) below).
+three of its tiers finished, the routine moved on to a **second source**,
+[karan/Projects](https://github.com/karan/Projects), and finished that too. It is
+now on its **third source**,
+[practical-tutorials/project-based-learning](https://github.com/practical-tutorials/project-based-learning),
+and keeps going (see [_What's next_](#whats-next) below).
 
 ## The rules of the routine
 
@@ -54,6 +57,12 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | Web | ✅ Complete — **9 / 9** |
 | Files | ✅ Complete — **6 / 6** |
 | Databases | ✅ Complete — **7 / 7** |
+
+**Source 3 — [project-based-learning](https://github.com/practical-tutorials/project-based-learning) — 🔨 IN PROGRESS**
+
+| Section | Status |
+| --- | --- |
+| HTML and CSS | 🔨 In progress — **1 / 3** vanilla projects (then framework subsections) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1688,6 +1697,40 @@ the routine's rules the next run picks a **third source** — a new "list of
 projects to build" repository — and carries on from the top (see
 [`PROGRESS.md`](./PROGRESS.md) for the shortlist).
 
+Day 174 (2026-12-06) opens that **third source**:
+[practical-tutorials/project-based-learning](https://github.com/practical-tutorials/project-based-learning),
+the canonical "build real projects" list, starting with its most beginner-friendly
+section, **HTML and CSS**, and its first entry — **Build A Loading Screen**. A
+loading screen looks like a pure-CSS job, but the easy version (a spinner over an
+opacity fade) ducks the four questions a real one has to answer, and those
+questions are all *logic*, so they go in one DOM-free engine (`loader-core.js`).
+**Question 1: how far along are we, honestly?** "3 of 7 assets" lies when the
+assets differ in size, so a `ProgressTracker` holds **weighted** tasks and
+reports the weight-weighted mean — finishing a tiny `config.json` next to a heavy
+`hero.jpg` (weights 1 and 4) moves the bar 20%, not 50% — and progress is
+**forward-only**, because a loading bar that slips backward reads as a crash.
+**Question 2: why does the bar lurch?** Each finished asset is a jump, so a
+`DisplaySmoother` eases the *shown* value toward the real one with
+**framerate-independent exponential smoothing** (`1 − (1−rate)^(dt/frame)`), which
+a property test pins to never overshoot, never step backward, and always actually
+reach 100% (it snaps the last half-percent so the bar can't asymptote forever).
+**Question 3: how long is left?** `estimateRemainingMs` projects the elapsed rate
+forward and honestly returns `Infinity` ("—") before there's any measurable
+progress, rather than inventing a number. **Question 4: why did it *flash*?** On a
+cached load the screen can appear for 40 ms, which looks like a glitch, so a
+`canHide(elapsed, complete, minMs)` gate holds it on screen for a minimum time —
+proven to keep an already-complete instant load visible until the floor passes.
+The pieces compose into a tickable `LoadingScreen` controller, plus an async
+`runTasks` runner (concurrency limit, streamed sub-progress). The one engine backs
+a **browser demo** (animated bar, four switchable spinners — ring/dots/bars/pulse
+— live status and ETA, an ARIA `progressbar`, `prefers-reduced-motion` support,
+and a real reveal of the page behind it) and a **Node CLI** that draws the same
+load as a live text bar, with **483 dependency-free checks** plus a Playwright
+end-to-end run confirming the loader counts up and hands off to the page. This is
+the **first of three vanilla projects** in the HTML and CSS section; the next runs
+take **Build an HTML Calculator with JS** and **Build Snake**, then the section's
+framework subsections.
+
 ## Projects built so far
 
 | # | Project | Tier | Date |
@@ -1865,6 +1908,7 @@ projects to build" repository — and carries on from the top (see
 | 171 | [Budget Tracker](./projects/phase2-databases/budget-tracker/) | Databases · Source 2 | 2026-12-02 |
 | 172 | [TV Show Tracker](./projects/phase2-databases/tv-show-tracker/) | Databases · Source 2 | 2026-12-04 |
 | 173 | [Travel Planner System](./projects/phase2-databases/travel-planner/) | Databases · Source 2 | 2026-12-05 |
+| 174 | [Loading Screen](./projects/phase3-html-css/loading-screen/) | HTML and CSS · Source 3 | 2026-12-06 |
 
 ## Repository layout
 
@@ -2675,6 +2719,8 @@ node projects/phase2-numbers/limit-calculator/tests.js   # -> 68 passed, 0 faile
 ---
 
 *Credit for the project ideas: [florinpop17/app-ideas](https://github.com/florinpop17/app-ideas)
-(Source 1, complete) and [karan/Projects](https://github.com/karan/Projects)
-(Source 2, in progress). Everything in this repo is generated automatically by
+(Source 1, complete), [karan/Projects](https://github.com/karan/Projects)
+(Source 2, complete) and
+[practical-tutorials/project-based-learning](https://github.com/practical-tutorials/project-based-learning)
+(Source 3, in progress). Everything in this repo is generated automatically by
 Claude Code.*
