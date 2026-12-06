@@ -338,12 +338,35 @@ Databases (7) — **85 projects** across the whole list, on top of the 88 from
 Source 1 (app-ideas). There is nothing left to check off here.
 
 Per the routine's standing instruction ("once you run out, find another project
-repo that gives you tasks or projects to do"), the **next run picks a third
-source** — a new "list of projects to build" repository — and continues from the
-top with the same one-project-per-day, easiest-level-first rules. Candidate
-sources to evaluate on the next run (practical, task-list style, beginner-friendly
-entry points): [practical-tutorials/project-based-learning](https://github.com/practical-tutorials/project-based-learning),
-[codecrafters-io/build-your-own-x](https://github.com/codecrafters-io/build-your-own-x),
-and [tuvtran/project-based-learning](https://github.com/tuvtran/project-based-learning).
-The next run should choose one, add a **Phase 3** section below, and build its
-first project.
+repo that gives you tasks or projects to do"), the routine picked a **third
+source** and continues from the top with the same one-project-per-day,
+easiest-level-first rules (see **Phase 3** below).
+
+---
+
+## Phase 3 — new source: practical-tutorials/project-based-learning
+
+Unlocked 2026-12-06 after karan/Projects was finished. Source:
+[practical-tutorials/project-based-learning](https://github.com/practical-tutorials/project-based-learning)
+— a large, curated "build real projects" list grouped by language/stack. Among
+the candidates noted above it is the canonical task-list repo and the best fit
+for this routine's build-one-project-per-day style (the others,
+[build-your-own-x](https://github.com/codecrafters-io/build-your-own-x) and
+[tuvtran/project-based-learning](https://github.com/tuvtran/project-based-learning)
+— the latter now redirects here — remain on deck).
+
+The routine starts with the **HTML and CSS** section, the most beginner-friendly,
+self-contained, vanilla entry point, working down it one project per day before
+moving on to a harder section. The section's own opening three entries are plain
+HTML/CSS/JS projects (the rest dive into React/Angular/Vue/Node frameworks), so
+they form the natural beginner run.
+
+### HTML and CSS
+
+- [x] Build A Loading Screen — 2026-12-06
+- [ ] Build an HTML Calculator with JS
+- [ ] Build Snake using only JavaScript, HTML & CSS
+
+After these three vanilla projects, the section continues into its framework
+subsections (React, Angular, Vue, Node, D3, game dev, …); the routine will work
+down those next, one project per day.
