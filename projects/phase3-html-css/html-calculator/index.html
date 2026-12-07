@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HTML Calculator</title>
+  <meta name="description" content="A four-function calculator built with vanilla HTML, CSS and JavaScript — part of the AppIdeasAutomated routine." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <section class="calculator" aria-label="Calculator">
+      <!-- The display: an aria-live region so screen readers announce results. -->
+      <div class="display">
+        <div class="display__history" id="history" aria-hidden="true"></div>
+        <output class="display__value" id="screen" aria-live="polite" aria-label="Result">0</output>
+      </div>
+
+      <!-- The keypad. data-key values map straight to CalculatorCore.press(). -->
+      <div class="keys" id="keys">
+        <button class="key key--fn" data-key="c" aria-label="All clear">AC</button>
+        <button class="key key--fn" data-key="n" aria-label="Toggle sign">±</button>
+        <button class="key key--fn" data-key="%" aria-label="Percent">%</button>
+        <button class="key key--op" data-key="/" aria-label="Divide">÷</button>
+
+        <button class="key" data-key="7">7</button>
+        <button class="key" data-key="8">8</button>
+        <button class="key" data-key="9">9</button>
+        <button class="key key--op" data-key="*" aria-label="Multiply">×</button>
+
+        <button class="key" data-key="4">4</button>
+        <button class="key" data-key="5">5</button>
+        <button class="key" data-key="6">6</button>
+        <button class="key key--op" data-key="-" aria-label="Subtract">−</button>
+
+        <button class="key" data-key="1">1</button>
+        <button class="key" data-key="2">2</button>
+        <button class="key" data-key="3">3</button>
+        <button class="key key--op" data-key="+" aria-label="Add">+</button>
+
+        <button class="key key--wide" data-key="0">0</button>
+        <button class="key" data-key=".">.</button>
+        <button class="key key--eq" data-key="=" aria-label="Equals">=</button>
+      </div>
+
+      <p class="hint">
+        Use your keyboard too: digits, <kbd>+ − × ÷</kbd>, <kbd>Enter</kbd> =,
+        <kbd>%</kbd>, <kbd>Backspace</kbd>, <kbd>Esc</kbd> clears.
+      </p>
+    </section>
+
+    <footer class="credit">
+      <strong>HTML Calculator</strong> — Day 175 of the
+      <a href="../../../README.md">AppIdeasAutomated</a> routine. The logic lives
+      in a DOM-free <code>calculator-core.js</code>; this page is just the skin.
+    </footer>
+  </main>
+
+  <script src="calculator-core.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

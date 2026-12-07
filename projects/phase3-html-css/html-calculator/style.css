@@ -1,0 +1,175 @@
+/* style.css — the calculator's skin. All logic is in calculator-core.js. */
+
+:root {
+  --bg: #0f1115;
+  --panel: #1b1f27;
+  --panel-edge: #272c37;
+  --display-bg: #11141a;
+  --text: #f4f6fb;
+  --text-dim: #8b93a7;
+  --key: #2a303c;
+  --key-hover: #333b49;
+  --key-active: #3d4657;
+  --key-fn: #3a4150;
+  --op: #f5a623;
+  --op-hover: #ffb739;
+  --op-active: #d98e0f;
+  --eq: #2d8cff;
+  --eq-hover: #439bff;
+  --shadow: rgba(0, 0, 0, 0.45);
+  --radius: 16px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #1a1f2b 0%, var(--bg) 60%);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.app {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.calculator {
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: 0 24px 60px var(--shadow);
+}
+
+/* --- Display ------------------------------------------------------------ */
+
+.display {
+  background: var(--display-bg);
+  border-radius: 12px;
+  padding: 18px 18px 14px;
+  margin-bottom: 16px;
+  text-align: right;
+  overflow: hidden;
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.display__history {
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  min-height: 1.2em;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.display__value {
+  font-size: 2.8rem;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: 0.5px;
+  word-break: break-all;
+  font-variant-numeric: tabular-nums;
+}
+
+.display__value.is-error { color: #ff6b6b; }
+
+/* Shrink very long numbers so they don't overflow the panel. */
+.display__value.is-long { font-size: 1.9rem; }
+.display__value.is-xlong { font-size: 1.4rem; }
+
+/* --- Keypad ------------------------------------------------------------- */
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.key {
+  appearance: none;
+  border: none;
+  border-radius: 12px;
+  background: var(--key);
+  color: var(--text);
+  font-size: 1.3rem;
+  font-weight: 500;
+  padding: 0;
+  height: 60px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.04s ease;
+  user-select: none;
+}
+
+.key:hover { background: var(--key-hover); }
+.key:active { background: var(--key-active); transform: translateY(1px); }
+.key:focus-visible { outline: 2px solid var(--eq); outline-offset: 2px; }
+
+.key--fn { background: var(--key-fn); color: var(--text); font-size: 1.15rem; }
+.key--fn:hover { background: #454d5e; }
+
+.key--op { background: var(--op); color: #1a1205; font-weight: 600; }
+.key--op:hover { background: var(--op-hover); }
+.key--op:active { background: var(--op-active); }
+.key--op.is-pending { box-shadow: inset 0 0 0 3px #fff; }
+
+.key--eq { background: var(--eq); color: #fff; font-weight: 600; }
+.key--eq:hover { background: var(--eq-hover); }
+
+.key--wide { grid-column: span 2; }
+
+/* Keyboard-press flash so typing feels connected to the buttons. */
+.key.is-flash { background: var(--key-active); }
+.key--op.is-flash { background: var(--op-active); }
+.key--eq.is-flash { background: var(--eq-hover); }
+
+/* --- Hint + credit ------------------------------------------------------ */
+
+.hint {
+  margin: 14px 2px 0;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.hint kbd {
+  background: #000;
+  border: 1px solid var(--panel-edge);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.75rem;
+}
+
+.credit {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.credit a { color: var(--eq); }
+.credit code {
+  background: #000;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key { transition: none; }
+}
