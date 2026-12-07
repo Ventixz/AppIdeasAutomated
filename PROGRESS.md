@@ -364,7 +364,7 @@ they form the natural beginner run.
 ### HTML and CSS
 
 - [x] Build A Loading Screen — 2026-12-06
-- [ ] Build an HTML Calculator with JS
+- [x] Build an HTML Calculator with JS — 2026-12-07
 - [ ] Build Snake using only JavaScript, HTML & CSS
 
 After these three vanilla projects, the section continues into its framework

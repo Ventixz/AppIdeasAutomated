@@ -62,7 +62,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 
 | Section | Status |
 | --- | --- |
-| HTML and CSS | 🔨 In progress — **1 / 3** vanilla projects (then framework subsections) |
+| HTML and CSS | 🔨 In progress — **2 / 3** vanilla projects (then framework subsections) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1731,6 +1731,32 @@ the **first of three vanilla projects** in the HTML and CSS section; the next ru
 take **Build an HTML Calculator with JS** and **Build Snake**, then the section's
 framework subsections.
 
+Day 175 (2026-12-07) takes the section's second entry, **Build an HTML Calculator
+with JS**. The lazy version wires `eval()` to the buttons — but `eval()` is the
+*wrong model*: it parses a whole expression, whereas a pocket calculator reacts to
+one key at a time. So this build is a proper **state machine** (`calculator-core.js`)
+using the **immediate-execution** model every physical calculator uses: pressing an
+operator evaluates whatever is pending, which is why `2 + 3 × 4 =` is `(2 + 3) × 4
+= 20`, not `14`. Four variables carry it — `display`, `accumulator`,
+`pendingOperator`, `waitingForOperand` — and each key is a short, tested
+transition, covering the fiddly bits (repeated `=` that re-applies the last
+operation so `2 + 3 = = =` gives 5, 8, 11; a contextual `%` where `200 + 10 %` is
+`220` but a bare `50 %` is `0.5`; `±`, backspace, clear-entry vs all-clear, a
+digit cap, and a division-by-zero **Error** state that any new keystroke clears).
+Underneath sits **decimal-safe arithmetic**: because `0.1 + 0.2` is
+`0.30000000000000004` in IEEE-754, each of `add`/`subtract`/`multiply`/`divide`
+scales its operands up to whole numbers, works in integer space, then scales back
+and scrubs to 12 significant digits — so the display reads `0.3`, `1.1 × 1.1` is
+`1.21`, and `1 ÷ 3` is a clean `0.333333333333`, with formatting that trims
+trailing zeros and switches to exponential notation past `10¹²` instead of
+overflowing. The one DOM-free engine backs a **browser keypad** (full keyboard
+support, a running-operation line, a highlighted pending operator, an ARIA live
+display — and `script.js` holds *no math*, only key forwarding) and a **Node CLI**
+(one-shot `node cli.js "12 + 3 * 4"` plus an interactive REPL), with **132
+dependency-free checks** and a Playwright end-to-end run confirming clicks and
+keystrokes both land the right result. One vanilla project remains in the section
+— **Build Snake** — before the framework subsections.
+
 ## Projects built so far
 
 | # | Project | Tier | Date |
@@ -1909,6 +1935,7 @@ framework subsections.
 | 172 | [TV Show Tracker](./projects/phase2-databases/tv-show-tracker/) | Databases · Source 2 | 2026-12-04 |
 | 173 | [Travel Planner System](./projects/phase2-databases/travel-planner/) | Databases · Source 2 | 2026-12-05 |
 | 174 | [Loading Screen](./projects/phase3-html-css/loading-screen/) | HTML and CSS · Source 3 | 2026-12-06 |
+| 175 | [HTML Calculator](./projects/phase3-html-css/html-calculator/) | HTML and CSS · Source 3 | 2026-12-07 |
 
 ## Repository layout
 
