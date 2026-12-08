@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snake</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <h1>Snake</h1>
+        <p class="tagline">
+          Arrow keys or <kbd>WASD</kbd> to turn · <kbd>Space</kbd> to pause ·
+          swipe on touch
+        </p>
+      </header>
+
+      <div class="scoreboard">
+        <div class="stat">
+          <span class="stat-label">Score</span>
+          <span class="stat-value" id="score">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Length</span>
+          <span class="stat-value" id="length">3</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Best</span>
+          <span class="stat-value" id="best">0</span>
+        </div>
+      </div>
+
+      <div class="board-wrap">
+        <canvas id="board" width="480" height="480" aria-label="Snake board"></canvas>
+        <!-- Overlay for ready / paused / game-over / win messages -->
+        <div class="overlay" id="overlay" role="status" aria-live="polite">
+          <div class="overlay-card">
+            <p class="overlay-title" id="overlay-title">Snake</p>
+            <p class="overlay-sub" id="overlay-sub">Press an arrow key or tap Start</p>
+            <button class="btn" id="start-btn">Start</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label class="field">
+          Speed
+          <input type="range" id="speed" min="1" max="20" value="9" />
+        </label>
+        <label class="field checkbox">
+          <input type="checkbox" id="wrap" />
+          Wrap walls
+        </label>
+        <button class="btn btn-ghost" id="reset-btn">Reset</button>
+      </div>
+
+      <!-- On-screen D-pad for touch devices -->
+      <div class="dpad" aria-hidden="false">
+        <button class="dbtn up" data-dir="up" aria-label="Up">▲</button>
+        <button class="dbtn left" data-dir="left" aria-label="Left">◀</button>
+        <button class="dbtn right" data-dir="right" aria-label="Right">▶</button>
+        <button class="dbtn down" data-dir="down" aria-label="Down">▼</button>
+      </div>
+
+      <footer class="foot">
+        <p>
+          Part of an <a href="../../../README.md">automated daily routine</a>.
+          All game logic lives in <code>snake-core.js</code> — this page only
+          draws it and forwards keys.
+        </p>
+      </footer>
+    </main>
+
+    <script src="snake-core.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -62,7 +62,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 
 | Section | Status |
 | --- | --- |
-| HTML and CSS | 🔨 In progress — **2 / 3** vanilla projects (then framework subsections) |
+| HTML and CSS | 🔨 In progress — **3 / 3** vanilla projects done (framework subsections next) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1757,6 +1757,40 @@ dependency-free checks** and a Playwright end-to-end run confirming clicks and
 keystrokes both land the right result. One vanilla project remains in the section
 — **Build Snake** — before the framework subsections.
 
+Day 176 (2026-12-08) takes that last vanilla entry, **Build Snake using only
+JavaScript, HTML & CSS**. Snake looks like a weekend toy, and mostly is — until
+you notice the "simple" version is subtly broken four ways, and every bug is
+*logic*, not rendering, so all of it lives in one DOM-free, timer-free grid state
+machine (`snake-core.js`) that you tick one step at a time. **(1)** You can't
+reverse 180° into your own neck — moving right, pressing left walks the head into
+the second body segment and ends the game on a harmless-feeling keystroke — so the
+refusal is measured against the direction the snake *last moved*, not the last key
+pressed. **(2)** Which exposes the real trap: two keypresses between two ticks.
+Moving right, press up then left before the next tick and "latest key wins" lets
+left through (up made it legal for a moment) and you die — fixed with a small
+**input queue** (capped at two) where each turn is validated against the move that
+will actually precede it. **(3)** Chasing your own tail is *legal*: on a
+non-eating move the tail vacates its cell in the same tick, so entering that
+square is fine — checking the new head against the whole body reports a phantom
+collision and kills a snake that should have lived, so the tail is solid only on
+the tick you grow (`solidUntil = willEat ? bodyLen : bodyLen - 1`). **(4)** Food
+placement must be O(free), not "pick a random cell, retry if occupied" — rejection
+sampling looks fine and then **hangs** near the end when the board is nearly full,
+so the engine indexes the *k*-th empty cell directly, and when there's no empty
+cell left the snake has filled the board: you **win**. The one engine (with a
+seeded `mulberry32` PRNG so games replay exactly) backs a **browser canvas**
+(arrows + WASD, `Space` pause, swipe + an on-screen D-pad for touch, a speed
+slider, a wrap-walls toggle, a persisted best score, and ready/paused/over/win
+overlays — `script.js` holds *no game rules*, only drawing and key forwarding), a
+**Node CLI** (play it, or watch a bundled greedy bot play itself with `--auto`),
+and **6,200+ dependency-free checks** — the count is loop-heavy, dominated by a
+5,000-draw food-uniformity test and a 1,000-draw PRNG test — plus a Playwright
+end-to-end run confirming the real page starts, scores, refuses a reversal, shows
+the win state and paints the canvas. This **completes the three vanilla projects**
+at the top of the HTML and CSS section; from here the routine moves into the
+section's framework subsections (React, Angular, Vue, Node, D3, game dev, …), one
+project per day.
+
 ## Projects built so far
 
 | # | Project | Tier | Date |
@@ -1936,6 +1970,7 @@ keystrokes both land the right result. One vanilla project remains in the sectio
 | 173 | [Travel Planner System](./projects/phase2-databases/travel-planner/) | Databases · Source 2 | 2026-12-05 |
 | 174 | [Loading Screen](./projects/phase3-html-css/loading-screen/) | HTML and CSS · Source 3 | 2026-12-06 |
 | 175 | [HTML Calculator](./projects/phase3-html-css/html-calculator/) | HTML and CSS · Source 3 | 2026-12-07 |
+| 176 | [Snake](./projects/phase3-html-css/snake/) | HTML and CSS · Source 3 | 2026-12-08 |
 
 ## Repository layout
 
@@ -2041,6 +2076,10 @@ projects/
     sql-query-analyzer/       # enter a query, run it against a local DB, get told how to make it faster — with NO SQL library (no sql.js/WASM SQLite/parser generator), the whole pipeline hand-written: tokenize→parse(recursive descent→AST)→plan+execute→analyze. SQL is parsed, not split on keywords — a keyword can sit inside a string literal ('see the WHERE clause'), <= is one operator, and a OR b AND c means a OR (b AND c) since AND binds tighter, so there's a real tokenizer (string recognised whole before it looks for keywords) and a precedence-climbing recursive-descent parser (tests: keywords in a string aren't keywords, 'O''Brien' round-trips, 2+3*4==14); "more efficient" is MEASURED not asserted — the executor counts rows examined per operator, so WHERE city='Berlin' full-scans 5000 rows but becomes an index lookup over ~833 once you add the index, and the analyzer computes that before/after from the live data + ships runnable CREATE INDEX DDL, while refusing to promise an index for non-sargable predicates (UPPER(col)=…, LIKE '%x', range on a hash index) and saying why; a join's cost is a product — n×m nested loop collapses to ~n only if the inner side is index-probed on the join key, so the planner picks index-join vs scan-join and suggests the exact inner column (100×1000 join drops from ~100k rows examined to a tenth). One dependency-free core behind a browser UI with result grid, annotated execution plan and one-click Apply-&-re-run suggestions, 69 Node checks, plus a Playwright end-to-end check that applies an index in-browser and watches rows examined fall 5000→833
     tv-show-tracker/          # track shows, where you are in each, when the next episode airs + "about to start" reminders — three traps in one dependency-free core (tv-core.js): episode math across seasons of DIFFERENT lengths (progress is a flat watched-count so next-unwatched crosses S01E13→S02E01 and an empty middle season still lands right — all 42 episodes round-trip absolute↔SxxEyy); airtimes timezone-correct in integer UTC minutes computed from the civil calendar (Hinnant), never the host Date, so "Thu 21:00 ET" and nextAiringFrom(now) are exact (rolls to next week when tonight's slot passed, still catches tonight's on Thursday morning); and "about to start" reminders that fire ONCE — due only inside [airtime−lead, airtime), a fired-key log (showId@airing) so a minute-by-minute scheduler emails once while next week's airing is a fresh key, each naming the channel + episode. Backs a browser UI (Upcoming panel, amber reminder banner, library table with progress bars + one-click +1 ep, a "Now" override, CSV import/export, localStorage), a Node CLI (list/show/watched/next/upcoming/reminders --send/export/import), 188 Node checks + a Playwright e2e
     travel-planner/           # take trip details (where, when, how much) and GENERATE an itinerary of where to go and what to do — three traps in one dependency-free core (planner-core.js): the calendar must tile EXACTLY (N nights = N+1 days partitioned across cities with no gap/overlap, transfer days flagged, dates as contiguous integer epoch-days via Hinnant never the host Date — 200 random trips proven to sum exactly with contiguous city blocks); a split always leaves a remainder that must not vanish (budget across categories / nights across cities / allowance across days by largest-remainder Hamilton in integer cents, summing to EXACTLY the total — $100/3 = 33.34/33.33/33.33, 400-case property test); and "what to do today" is a knapsack with TWO caps at once (hours AND money) where greedy-by-score is provably wrong (one long headliner blocks two short higher-scoring ones), so the day's shortlist is solved to the exact optimum maximising interest-match, no activity repeated across the trip. Honest cost estimate (nightly/day/leg rates) vs the exact budget allowance so "over budget" means something. Backs a browser UI (trip form + interest chips, estimate-vs-allowance bars, day-by-day itinerary with transfer tags, CSV/MD/JSON export, localStorage), a Node CLI (new/set/show/plan --format/cities), 140 Node checks + a Playwright e2e
+  phase3-html-css/            # Source 3 (project-based-learning) — HTML and CSS section (vanilla run)
+    loading-screen/           # a loading screen is all logic: weighted forward-only progress, framerate-independent display smoothing (proven not to overshoot/reverse/stall), honest ETA, and a min-visible-time anti-flash gate; one engine behind a browser demo (4 spinners, ARIA progressbar) + a Node CLI, 483 checks + a Playwright e2e
+    html-calculator/          # NOT eval(): a real immediate-execution state machine (2+3×4=20 not 14, repeated =, contextual %, ± , error state) over decimal-safe arithmetic (0.1+0.2=0.3) with exponential fallback; one DOM-free engine behind a browser keypad + a Node CLI/REPL, 132 checks + a Playwright e2e
+    snake/                    # the four traps a "simple" Snake gets wrong: no 180° reversal (vs last MOVE not last key), an input queue so two keys between ticks can't fold you back, tail-chasing is legal (tail isn't solid unless you grow), and O(free) food placement that makes "board full" the win; one DOM/timer-free grid state machine + seeded PRNG behind a browser canvas (keys/WASD/swipe/D-pad, pause, wrap, best score) + a Node CLI with a self-playing bot, 6,200+ checks + a Playwright e2e
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```
