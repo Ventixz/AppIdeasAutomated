@@ -365,8 +365,9 @@ they form the natural beginner run.
 
 - [x] Build A Loading Screen — 2026-12-06
 - [x] Build an HTML Calculator with JS — 2026-12-07
-- [ ] Build Snake using only JavaScript, HTML & CSS
+- [x] Build Snake using only JavaScript, HTML & CSS — 2026-12-08
 
-After these three vanilla projects, the section continues into its framework
-subsections (React, Angular, Vue, Node, D3, game dev, …); the routine will work
-down those next, one project per day.
+**The three vanilla HTML/CSS/JS projects at the top of the section are now
+complete.** After these, the section continues into its framework subsections
+(React, Angular, Vue, Node, D3, game dev, …); the routine will work down those
+next, one project per day, starting with the first subsection's opening entry.
