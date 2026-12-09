@@ -368,6 +368,26 @@ they form the natural beginner run.
 - [x] Build Snake using only JavaScript, HTML & CSS — 2026-12-08
 
 **The three vanilla HTML/CSS/JS projects at the top of the section are now
-complete.** After these, the section continues into its framework subsections
-(React, Angular, Vue, Node, D3, game dev, …); the routine will work down those
-next, one project per day, starting with the first subsection's opening entry.
+complete.** After these, the source dives into framework/stack subsections
+(React Native, React, Next.js, Angular, Node, Vue, Hapi/Express, D3.js, Phaser
+game dev, Electron). Those tutorials each require a build toolchain, a
+third-party framework, or an external service/account (MongoDB, Firebase, live
+APIs), and none can be built in this routine's established style — vanilla,
+dependency-free, and **fully built, tested and verified** inside the run (every
+prior project ships a DOM/IO-free core, a large test suite, and an e2e check).
+A React Native Todo or a Firebase Vue app can't be produced or verified that way
+here, so the routine steps past those subsections to the first set of entries it
+*can* build to that bar: the source's **Miscellaneous** "build-your-own"
+subsection, which is pure JavaScript with no dependencies. It works down that
+subsection in order, one project per day.
+
+### Miscellaneous (build-your-own)
+
+Unlocked 2026-12-09. Source: the **Miscellaneous** subsection of
+project-based-learning (build-your-own-X style, pure JS, no dependencies). The
+routine works down it in order.
+
+- [x] How to Build a Web Framework (in Less Than 20 Lines of Code) — 2026-12-09
+- [ ] Build Yourself a Redux
+- [ ] How to write your own Virtual DOM
+- [ ] Build A Realtime Serverless GraphQL API with WebSockets on AWS
