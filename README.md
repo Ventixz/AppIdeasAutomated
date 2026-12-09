@@ -62,7 +62,8 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 
 | Section | Status |
 | --- | --- |
-| HTML and CSS | 🔨 In progress — **3 / 3** vanilla projects done (framework subsections next) |
+| HTML and CSS | ✅ Complete — **3 / 3** vanilla HTML/CSS/JS projects |
+| Miscellaneous (build-your-own) | 🔨 In progress — **1 / 4** |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1787,9 +1788,50 @@ and **6,200+ dependency-free checks** — the count is loop-heavy, dominated by 
 5,000-draw food-uniformity test and a 1,000-draw PRNG test — plus a Playwright
 end-to-end run confirming the real page starts, scores, refuses a reversal, shows
 the win state and paints the canvas. This **completes the three vanilla projects**
-at the top of the HTML and CSS section; from here the routine moves into the
-section's framework subsections (React, Angular, Vue, Node, D3, game dev, …), one
-project per day.
+at the top of the HTML and CSS section.
+
+After those three, the source dives into framework/stack subsections (React
+Native, React, Next.js, Angular, Node, Vue, Hapi/Express, D3.js, Phaser, Electron).
+Each of those tutorials needs a build toolchain, a third-party framework, or an
+external service/account (MongoDB, Firebase, live APIs), and none can be built in
+this routine's style — vanilla, dependency-free, and **fully built, tested and
+verified inside the run**. So the routine steps past them to the first entries it
+*can* build to that bar: the source's **Miscellaneous** "build-your-own"
+subsection, which is pure JavaScript with no dependencies.
+
+Day 177 (2026-12-09) opens that subsection with its first entry, **How to Build a
+Web Framework (in Less Than 20 Lines of Code)**. The tutorial's hook is a 20-line
+Express clone, but twenty lines only answers one URL — every interesting question
+(route params, query strings, middleware order, mounted sub-routers, error
+handling) is exactly what those lines skip, and that's where a framework is either
+right or quietly broken. So this build keeps the from-nothing, dependency-free
+spirit and actually answers them. The whole engine is pure logic in one file
+(`framework-core.js`) with **no `require('http')` in the hot path** —
+`createApp()` returns a plain `(req, res)` function, which is what lets the same
+code run against Node's real `ServerResponse`, a fake one in the tests, and a
+browser in the e2e. It gets the five things right that a micro-framework usually
+botches: **(1)** route matching is a *compiler* — `/users/:id` becomes a named
+capture, `/files/*` a slash-spanning wildcard, `/u/:id?` matches both `/u` and
+`/u/42` (fold the preceding slash into the optional group or `/u` fails), and a
+mount like `/api` is a *prefix* match that stops on a `/` boundary so it never
+matches `/apiv2`; **(2)** params and query values are percent-decoded but a
+malformed `%ZZ` **never throws** (it comes back raw), repeated query keys collapse
+to an array, `+` is a space; **(3)** middleware runs in order and a layer that
+skips `next()` short-circuits the request (that's how auth returns 401), driven by
+one `next()` closure over a flat layer stack; **(4)** error handling is a second
+track through that same stack — arity-4 `(err, req, res, next)` layers, skipped on
+the happy path, that fire the moment someone calls `next(err)` *or throws* (every
+handler call is wrapped in `try/catch`), and an unhandled 500 does **not** echo
+the thrown message back to the client; **(5)** mounting rewrites `req.url` so the
+sub-router sees `/users` not `/api/users`, preserves the query string, and
+restores the original URL afterwards, with mount + sub-route params merging and
+nesting to any depth. It ships **4,500+ dependency-free assertions** (loop-heavy:
+1,500-iteration param, query and dispatch fuzz runs), a real `http` **notes JSON
+API + HTML client** (`server.js`, with a `--smoke` mode that boots the server and
+tests it over real HTTP), and a **Playwright e2e** that loads the page, adds a
+note through the form, confirms it survives a reload, and deletes it through the
+UI. The routine works down the rest of the Miscellaneous subsection (Build
+Yourself a Redux, write your own Virtual DOM, …) one project per day from here.
 
 ## Projects built so far
 
@@ -1971,6 +2013,7 @@ project per day.
 | 174 | [Loading Screen](./projects/phase3-html-css/loading-screen/) | HTML and CSS · Source 3 | 2026-12-06 |
 | 175 | [HTML Calculator](./projects/phase3-html-css/html-calculator/) | HTML and CSS · Source 3 | 2026-12-07 |
 | 176 | [Snake](./projects/phase3-html-css/snake/) | HTML and CSS · Source 3 | 2026-12-08 |
+| 177 | [Web Framework (from scratch)](./projects/phase3-miscellaneous/web-framework/) | Miscellaneous · Source 3 | 2026-12-09 |
 
 ## Repository layout
 
@@ -2080,6 +2123,8 @@ projects/
     loading-screen/           # a loading screen is all logic: weighted forward-only progress, framerate-independent display smoothing (proven not to overshoot/reverse/stall), honest ETA, and a min-visible-time anti-flash gate; one engine behind a browser demo (4 spinners, ARIA progressbar) + a Node CLI, 483 checks + a Playwright e2e
     html-calculator/          # NOT eval(): a real immediate-execution state machine (2+3×4=20 not 14, repeated =, contextual %, ± , error state) over decimal-safe arithmetic (0.1+0.2=0.3) with exponential fallback; one DOM-free engine behind a browser keypad + a Node CLI/REPL, 132 checks + a Playwright e2e
     snake/                    # the four traps a "simple" Snake gets wrong: no 180° reversal (vs last MOVE not last key), an input queue so two keys between ticks can't fold you back, tail-chasing is legal (tail isn't solid unless you grow), and O(free) food placement that makes "board full" the win; one DOM/timer-free grid state machine + seeded PRNG behind a browser canvas (keys/WASD/swipe/D-pad, pause, wrap, best score) + a Node CLI with a self-playing bot, 6,200+ checks + a Playwright e2e
+  phase3-miscellaneous/       # Source 3 (project-based-learning) — Miscellaneous (build-your-own) subsection, pure JS
+    web-framework/            # an Express from scratch: route matching as a compiler (:param, *, optional, mount prefix w/ boundary), safe percent-decoding that never throws, ordered middleware + short-circuit, error handling as a second track (next(err) or throw), mounts that rewrite+restore req.url; one http-free engine behind Node's real server (notes JSON API + HTML client, --smoke over real HTTP), 4,500+ checks + a Playwright e2e
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```
