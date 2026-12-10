@@ -368,22 +368,45 @@ they form the natural beginner run.
 - [x] Build Snake using only JavaScript, HTML & CSS — 2026-12-08
 
 **The three vanilla HTML/CSS/JS projects at the top of the section are now
-complete.** After these, the section continues into its framework subsections
-(Mobile/React Native, React, Angular, Vue, Node, D3, Game Development, …).
+complete.** After these, the source dives into framework/stack subsections
+(React Native, React, Next.js, Angular, Node, Vue, Hapi/Express, D3.js, Phaser
+game dev, Electron). Those tutorials each require a build toolchain, a
+third-party framework, or an external service/account (MongoDB, Firebase, live
+APIs), and none can be built in this routine's established style — vanilla,
+dependency-free, and **fully built, tested and verified** inside the run (every
+prior project ships a DOM/IO-free core, a large test suite, and an e2e check).
+A React Native Todo or a Firebase Vue app can't be produced or verified that way
+here, so the routine steps past those subsections to the first set of entries it
+*can* build to that bar: the source's **Miscellaneous** "build-your-own"
+subsection, which is pure JavaScript with no dependencies. It works down that
+subsection in order, one project per day.
 
-Those framework subsections are lists of external third-party tutorials that
-lean on heavyweight stacks and live services — React Native with emulators,
-MongoDB/Firebase/AWS back ends, MailChimp keys, and multi-day build pipelines —
-none of which can be delivered as the **self-contained, dependency-free, fully
-tested** project this routine produces in one daily run and verifies on the spot.
-So the routine takes the section's next entries that *are* buildable that way: its
-**Game Development** subsection, whose games are browser-native and can be
-reimplemented in vanilla JS (no Phaser), keeping the engine+CLI+tests+browser+e2e
-standard the rest of the repo holds to.
+> **Note — a second run and a one-off on 2026-12-10.** On the same day, a
+> concurrent run of this routine independently built **2D Breakout** from the
+> section's *Game Development* subsection, reimplemented in vanilla JS with **no
+> Phaser** — proof that a Game Dev entry *can* be built to this routine's bar
+> after all. Rather than discard working, fully tested code, it is kept as a
+> one-off (Day 178, below). The main line still proceeds through the
+> **Miscellaneous** subsection in order; the Game Development subsection is not
+> otherwise worked for now.
 
-### HTML and CSS — Game Development
+### Miscellaneous (build-your-own)
+
+Unlocked 2026-12-09. Source: the **Miscellaneous** subsection of
+project-based-learning (build-your-own-X style, pure JS, no dependencies). The
+routine works down it in order.
+
+- [x] How to Build a Web Framework (in Less Than 20 Lines of Code) — 2026-12-09
+- [ ] Build Yourself a Redux
+- [ ] How to write your own Virtual DOM
+- [ ] Build A Realtime Serverless GraphQL API with WebSockets on AWS
+
+### HTML and CSS — Game Development (one-off)
 
 - [x] Make 2D Breakout Game (vanilla reimplementation, no Phaser) — 2026-12-10
 
-The next Game Development entry is **Make Flappy Bird in HTML5 and JavaScript**,
-which the routine will take next, one project per day.
+Built by the concurrent 2026-12-10 run described in the note above. It lives in
+[`projects/phase3-html-css/breakout`](./projects/phase3-html-css/breakout/) with
+the usual DOM-free core, 128-assertion test suite, Node CLI (with a
+board-clearing bot) and Playwright e2e. The main line continues from the
+**Miscellaneous** list above.
