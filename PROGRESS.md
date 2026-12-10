@@ -369,5 +369,21 @@ they form the natural beginner run.
 
 **The three vanilla HTML/CSS/JS projects at the top of the section are now
 complete.** After these, the section continues into its framework subsections
-(React, Angular, Vue, Node, D3, game dev, …); the routine will work down those
-next, one project per day, starting with the first subsection's opening entry.
+(Mobile/React Native, React, Angular, Vue, Node, D3, Game Development, …).
+
+Those framework subsections are lists of external third-party tutorials that
+lean on heavyweight stacks and live services — React Native with emulators,
+MongoDB/Firebase/AWS back ends, MailChimp keys, and multi-day build pipelines —
+none of which can be delivered as the **self-contained, dependency-free, fully
+tested** project this routine produces in one daily run and verifies on the spot.
+So the routine takes the section's next entries that *are* buildable that way: its
+**Game Development** subsection, whose games are browser-native and can be
+reimplemented in vanilla JS (no Phaser), keeping the engine+CLI+tests+browser+e2e
+standard the rest of the repo holds to.
+
+### HTML and CSS — Game Development
+
+- [x] Make 2D Breakout Game (vanilla reimplementation, no Phaser) — 2026-12-10
+
+The next Game Development entry is **Make Flappy Bird in HTML5 and JavaScript**,
+which the routine will take next, one project per day.

@@ -62,7 +62,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 
 | Section | Status |
 | --- | --- |
-| HTML and CSS | 🔨 In progress — **3 / 3** vanilla projects done (framework subsections next) |
+| HTML and CSS | 🔨 In progress — **3** vanilla + **1** game (Breakout) done; working the Game Development subsection |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1787,9 +1787,41 @@ and **6,200+ dependency-free checks** — the count is loop-heavy, dominated by 
 5,000-draw food-uniformity test and a 1,000-draw PRNG test — plus a Playwright
 end-to-end run confirming the real page starts, scores, refuses a reversal, shows
 the win state and paints the canvas. This **completes the three vanilla projects**
-at the top of the HTML and CSS section; from here the routine moves into the
-section's framework subsections (React, Angular, Vue, Node, D3, game dev, …), one
-project per day.
+at the top of the HTML and CSS section.
+
+Day 177 (2026-12-10) moves into the section's **Game Development** subsection with
+**Make 2D Breakout Game**. The section's other subsections (React Native, React,
+Angular, Vue, Node, D3) are lists of external tutorials built on emulators, live
+back ends (MongoDB/Firebase/AWS), API keys and multi-day build pipelines — none
+deliverable as the self-contained, dependency-free, fully tested project this
+routine finishes and verifies in one run — so the routine takes the next entries
+that *are*: the browser-native games, reimplemented in vanilla JS with **no
+Phaser**. Breakout looks like an afternoon's work, and the drawing is — the hard
+part is the physics, every bit of it logic rather than rendering, so all of it
+lives in one DOM-free, timer-free continuous-space state machine
+(`breakout-core.js`) ticked a fixed step at a time. Four traps: **(1)** a fast
+ball must not **tunnel** through a brick thinner than its per-tick travel, so each
+tick is **sub-stepped** into pieces no longer than half the smallest collidable
+dimension and the ball passes *through* contact, not over it. **(2)** On a brick
+overlap, bouncing is a choice of flipping `vx` or `vy`; the engine expands the
+brick by the ball radius (a Minkowski sum), measures how far the centre has
+crossed each edge, and reflects on the **shallowest** crossing — the face it
+actually hit — with a real circle-vs-corner test for the corners. **(3)** A ball
+straddling two bricks overlaps both, so resolving every overlap at once would kill
+two on one touch and reflect the ball twice; the engine clears only the **single
+deepest** overlap per sub-step. **(4)** The paddle is for **aiming** — the exit
+angle depends on *where* the ball lands, centre straight up and edges steep — and
+the velocity is **renormalised** to a constant speed, so a corner clip can't
+quietly change how fast the ball moves and a long rally never speeds up or stalls.
+Launch angles come from a seeded `mulberry32` PRNG (no `Math.random()`), so a game
+replays exactly. The one engine backs a **browser canvas** (arrows + `A`/`D` held
+movement, `Space` to launch and pause, drag-to-steer and an on-screen pad for
+touch, a speed slider, a persisted best score, ready/paused/over/win overlays —
+`script.js` holds *no game rules*), a **Node CLI** (play it, or watch a bundled
+paddle-tracking bot clear the board with `--auto`), **128 dependency-free checks**
+including a fuzz sweep of invariants, and a Playwright end-to-end run confirming
+the real page launches, moves ball and paddle, paints the canvas and honours the
+brick-hit and win contract. Next up in the subsection: **Make Flappy Bird**.
 
 ## Projects built so far
 
@@ -1971,6 +2003,7 @@ project per day.
 | 174 | [Loading Screen](./projects/phase3-html-css/loading-screen/) | HTML and CSS · Source 3 | 2026-12-06 |
 | 175 | [HTML Calculator](./projects/phase3-html-css/html-calculator/) | HTML and CSS · Source 3 | 2026-12-07 |
 | 176 | [Snake](./projects/phase3-html-css/snake/) | HTML and CSS · Source 3 | 2026-12-08 |
+| 177 | [Breakout](./projects/phase3-html-css/breakout/) | HTML and CSS (Game Dev) · Source 3 | 2026-12-10 |
 
 ## Repository layout
 
@@ -2080,6 +2113,7 @@ projects/
     loading-screen/           # a loading screen is all logic: weighted forward-only progress, framerate-independent display smoothing (proven not to overshoot/reverse/stall), honest ETA, and a min-visible-time anti-flash gate; one engine behind a browser demo (4 spinners, ARIA progressbar) + a Node CLI, 483 checks + a Playwright e2e
     html-calculator/          # NOT eval(): a real immediate-execution state machine (2+3×4=20 not 14, repeated =, contextual %, ± , error state) over decimal-safe arithmetic (0.1+0.2=0.3) with exponential fallback; one DOM-free engine behind a browser keypad + a Node CLI/REPL, 132 checks + a Playwright e2e
     snake/                    # the four traps a "simple" Snake gets wrong: no 180° reversal (vs last MOVE not last key), an input queue so two keys between ticks can't fold you back, tail-chasing is legal (tail isn't solid unless you grow), and O(free) food placement that makes "board full" the win; one DOM/timer-free grid state machine + seeded PRNG behind a browser canvas (keys/WASD/swipe/D-pad, pause, wrap, best score) + a Node CLI with a self-playing bot, 6,200+ checks + a Playwright e2e
+    breakout/                 # 2D Breakout from scratch, NO Phaser — the physics is the whole job and every bit is logic not rendering: a fast ball can't TUNNEL through a brick (each tick sub-stepped to ≤ half the smallest collidable dimension), a brick overlap reflects on the axis of MINIMUM penetration (Minkowski-expanded brick + circle-vs-corner test, so underside flips vy and side flips vx), only the single deepest overlap clears per sub-step so straddling two bricks can't double-count, and the paddle AIMS (exit angle by hit position) with velocity renormalised to constant speed so a corner clip can't change it; one DOM/timer-free continuous-space state machine + seeded PRNG behind a browser canvas (arrows/WASD, space launch/pause, drag-to-steer, best score) + a Node CLI with a board-clearing bot, 128 checks + a Playwright e2e
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```
