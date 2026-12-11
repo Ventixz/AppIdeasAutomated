@@ -63,7 +63,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | Section | Status |
 | --- | --- |
 | HTML and CSS | ✅ **3 / 3** vanilla HTML/CSS/JS projects + a 2026-12-10 Breakout one-off (Game Dev, vanilla) |
-| Miscellaneous (build-your-own) | 🔨 In progress — **1 / 4** |
+| Miscellaneous (build-your-own) | 🔨 In progress — **2 / 4** |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1864,8 +1864,44 @@ touch, a speed slider, a persisted best score, ready/paused/over/win overlays �
 paddle-tracking bot clear the board with `--auto`), **128 dependency-free checks**
 including a fuzz sweep of invariants, and a Playwright end-to-end run confirming
 the real page launches, moves ball and paddle, paints the canvas and honours the
-brick-hit and win contract. It stays a one-off; the routine's next scheduled
-project is the Miscellaneous subsection's **Build Yourself a Redux**.
+brick-hit and win contract. It stays a one-off; the main line returns to the
+Miscellaneous subsection below.
+
+Day 179 (2026-12-11) is the subsection's second entry, **Build Yourself a
+Redux**. Redux fits on a napkin — "state is a reducer applied to a stream of
+actions" — and that version really is about fifteen lines; what makes Redux
+*trusted* is the dozen invariants it wraps around them, and those are exactly
+what a short gist leaves out. So the build is the full public API —
+`createStore`, `combineReducers`, `applyMiddleware`, `compose`,
+`bindActionCreators` — written to honour all of them, in one dependency-free,
+DOM-free file (`redux-core.js`, CommonJS for Node and `window.Redux` in the
+browser, the *same* code everywhere). It gets right the parts a napkin skips:
+**(1)** the store's guards — `getState`/`subscribe`/`dispatch` all throw if
+called while a reducer runs, `isDispatching` resets in a `finally` so a throwing
+reducer leaves the store usable, and a dispatched value that isn't a plain
+object with a string `type` is rejected with a type-named error; **(2)**
+**copy-on-write listeners**, so a listener that unsubscribes another mid-pass
+neither skips nor crashes the notification (a listener added during a dispatch
+fires next pass, one removed still gets the current pass); **(3)**
+`combineReducers` returns the **same state object** when no slice changed — the
+reference stability a UI leans on — and rejects a slice that returns `undefined`
+on init or when probed with a random private action, while allowing `null`;
+**(4)** `applyMiddleware` as a real store **enhancer** that rewrites `dispatch`,
+with the middleware-facing `dispatch` late-bound so re-dispatching re-enters the
+whole chain, and dispatching during construction throwing — enough to write
+redux-thunk in one line; **(5)** `compose` (right-to-left), `bindActionCreators`,
+`replaceReducer` re-seeding, and TC39 observable interop. It ships **9,600+
+dependency-free assertions** (three fuzz runs dominate: 1,500 randomized dispatch
+sequences checked against a reference model, 1,500 `compose` chains vs.
+hand-applied composition, 1,000 middleware stacks), a **browser demo** (a counter
+slice + a todo slice under one `combineReducers`, logger + thunk middleware,
+bound creators, a filter, a live state-tree view and action log — `app.js` holds
+*no* state, the DOM is a pure function of `getState()`), a **Node CLI** todo app
+on the same store with an **undoable** reducer-enhancer (`--smoke` runs a
+scripted asserted session), and a **Playwright e2e** that drives every control
+and asserts the DOM and `window.__store.getState()` agree. The routine continues
+down the Miscellaneous subsection (write your own Virtual DOM next) one project
+per day.
 
 ## Projects built so far
 
@@ -2049,6 +2085,7 @@ project is the Miscellaneous subsection's **Build Yourself a Redux**.
 | 176 | [Snake](./projects/phase3-html-css/snake/) | HTML and CSS · Source 3 | 2026-12-08 |
 | 177 | [Web Framework (from scratch)](./projects/phase3-miscellaneous/web-framework/) | Miscellaneous · Source 3 | 2026-12-09 |
 | 178 | [Breakout](./projects/phase3-html-css/breakout/) | HTML and CSS · Game Dev (one-off) · Source 3 | 2026-12-10 |
+| 179 | [Redux (from scratch)](./projects/phase3-miscellaneous/redux/) | Miscellaneous · Source 3 | 2026-12-11 |
 
 ## Repository layout
 
@@ -2161,6 +2198,7 @@ projects/
     breakout/                 # a 2026-12-10 one-off (Game Dev subsection): 2D Breakout from scratch, NO Phaser — the physics is the whole job and every bit is logic not rendering: a fast ball can't TUNNEL through a brick (each tick sub-stepped to ≤ half the smallest collidable dimension), a brick overlap reflects on the axis of MINIMUM penetration (Minkowski-expanded brick + circle-vs-corner test, so underside flips vy and side flips vx), only the single deepest overlap clears per sub-step so straddling two bricks can't double-count, and the paddle AIMS (exit angle by hit position) with velocity renormalised to constant speed so a corner clip can't change it; one DOM/timer-free continuous-space state machine + seeded PRNG behind a browser canvas (arrows/WASD, space launch/pause, drag-to-steer, best score) + a Node CLI with a board-clearing bot, 128 checks + a Playwright e2e
   phase3-miscellaneous/       # Source 3 (project-based-learning) — Miscellaneous (build-your-own) subsection, pure JS
     web-framework/            # an Express from scratch: route matching as a compiler (:param, *, optional, mount prefix w/ boundary), safe percent-decoding that never throws, ordered middleware + short-circuit, error handling as a second track (next(err) or throw), mounts that rewrite+restore req.url; one http-free engine behind Node's real server (notes JSON API + HTML client, --smoke over real HTTP), 4,500+ checks + a Playwright e2e
+    redux/                    # Redux from scratch — the full public API (createStore/combineReducers/applyMiddleware/compose/bindActionCreators) with the invariants a gist skips: reducer-time guards (getState/subscribe/dispatch throw while reducing; isDispatching resets in finally), copy-on-write listeners (unsubscribe mid-notification can't skip/crash), combineReducers that keeps state identity when unchanged + rejects undefined slices, applyMiddleware as a dispatch-rewriting enhancer (late-bound dispatch, thunk in one line); one DOM-free module (CommonJS + window.Redux) behind a browser counter+todo demo (DOM is a pure fn of getState) + a Node CLI todo app w/ undoable enhancer (--smoke), 9,600+ checks + a Playwright e2e
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Build Yourself a Redux — demo</title>
+    <style>
+      :root {
+        --bg: #0f1221;
+        --panel: #1a1e34;
+        --panel-2: #232845;
+        --ink: #e9ecf5;
+        --muted: #9aa3c7;
+        --accent: #7c5cff;
+        --accent-2: #39d2c0;
+        --danger: #ff5c7c;
+        --line: #2c3254;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        padding: 24px 16px 60px;
+      }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      .sub { color: var(--muted); margin: 0 0 24px; font-size: 13px; }
+      .wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 20px; }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+      }
+      .card h2 { font-size: 15px; margin: 0 0 14px; color: var(--accent-2); letter-spacing: .02em; text-transform: uppercase; }
+      .counter { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+      .count { font-size: 40px; font-weight: 700; min-width: 72px; text-align: center; font-variant-numeric: tabular-nums; }
+      button {
+        background: var(--panel-2);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 8px 14px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: transform .05s ease, background .15s ease;
+      }
+      button:hover { background: #2b315a; }
+      button:active { transform: translateY(1px); }
+      button.accent { background: var(--accent); border-color: var(--accent); }
+      button.accent:hover { background: #8d70ff; }
+      .row { display: flex; gap: 8px; }
+      input[type='text'] {
+        flex: 1;
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        color: var(--ink);
+        border-radius: 9px;
+        padding: 9px 12px;
+        font-size: 15px;
+      }
+      input[type='text']:focus { outline: 2px solid var(--accent); }
+      ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+      li { display: flex; align-items: center; gap: 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; }
+      li.done .txt { text-decoration: line-through; color: var(--muted); }
+      li .txt { flex: 1; cursor: pointer; }
+      li .del { background: transparent; border: none; color: var(--danger); font-size: 18px; padding: 0 6px; }
+      .filters { display: flex; gap: 6px; margin-top: 12px; }
+      .filters button.active { background: var(--accent); border-color: var(--accent); }
+      .meta { color: var(--muted); font-size: 13px; margin-top: 12px; }
+      .state {
+        font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+        background: #0b0e1a;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+        color: #cbd3ff;
+        white-space: pre-wrap;
+        max-height: 220px;
+        overflow: auto;
+      }
+      .log { font: 12px/1.6 ui-monospace, monospace; color: var(--muted); max-height: 120px; overflow: auto; }
+      .log b { color: var(--accent-2); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>Build Yourself a Redux</h1>
+        <p class="sub">
+          A counter and a to-do list, both driven by one from-scratch Redux
+          store. No framework — the store, <code>combineReducers</code>,
+          <code>applyMiddleware</code> and <code>bindActionCreators</code> are
+          the same code the test suite and CLI use.
+        </p>
+      </header>
+
+      <section class="card">
+        <h2>Counter slice</h2>
+        <div class="counter">
+          <button id="dec">−</button>
+          <div class="count" id="count" data-testid="count">0</div>
+          <button id="inc" class="accent">+</button>
+          <button id="add5">+5</button>
+          <button id="reset">reset</button>
+          <button id="incAsync">+1 async</button>
+        </div>
+        <p class="meta" id="parity"></p>
+      </section>
+
+      <section class="card">
+        <h2>Todos slice</h2>
+        <form class="row" id="todoForm">
+          <input type="text" id="todoText" placeholder="Add a todo and press Enter" autocomplete="off" />
+          <button class="accent" type="submit">Add</button>
+        </form>
+        <div class="filters" id="filters">
+          <button data-filter="all" class="active">All</button>
+          <button data-filter="active">Active</button>
+          <button data-filter="done">Done</button>
+        </div>
+        <ul id="list" data-testid="list"></ul>
+        <p class="meta" id="todoMeta"></p>
+      </section>
+
+      <section class="card">
+        <h2>Live state tree</h2>
+        <pre class="state" id="stateView" data-testid="state"></pre>
+        <h2 style="margin-top:16px">Last actions (logger middleware)</h2>
+        <div class="log" id="log"></div>
+      </section>
+    </div>
+
+    <script src="./redux-core.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
