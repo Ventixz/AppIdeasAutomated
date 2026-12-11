@@ -397,7 +397,7 @@ project-based-learning (build-your-own-X style, pure JS, no dependencies). The
 routine works down it in order.
 
 - [x] How to Build a Web Framework (in Less Than 20 Lines of Code) — 2026-12-09
-- [ ] Build Yourself a Redux
+- [x] Build Yourself a Redux — 2026-12-11
 - [ ] How to write your own Virtual DOM
 - [ ] Build A Realtime Serverless GraphQL API with WebSockets on AWS
 
