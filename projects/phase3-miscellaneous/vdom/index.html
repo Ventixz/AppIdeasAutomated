@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Virtual DOM from scratch</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1f232c;
+      --text: #e6e9ef;
+      --muted: #9aa3b2;
+      --accent: #6ea8fe;
+      --accent-2: #4ade80;
+      --danger: #f87171;
+      --border: #2a2f3a;
+      --radius: 12px;
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f7f9;
+        --panel: #ffffff;
+        --panel-2: #f0f2f5;
+        --text: #1a1d23;
+        --muted: #5b6472;
+        --accent: #2563eb;
+        --accent-2: #16a34a;
+        --danger: #dc2626;
+        --border: #e2e5ea;
+        color-scheme: light;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.55 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      padding: 24px 16px 64px;
+    }
+    .app { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.7rem; margin: 0 0 4px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.05rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+    .sub { color: var(--muted); margin: 0 0 24px; }
+    code { background: var(--panel-2); padding: 1px 6px; border-radius: 6px; font-size: 0.9em; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 20px;
+      margin-bottom: 18px;
+    }
+    .counter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .count { font-size: 1.8rem; font-weight: 700; min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+    .btn {
+      background: var(--accent); color: #fff; border: 0; cursor: pointer;
+      padding: 8px 14px; border-radius: 9px; font-size: 0.95rem; font-weight: 600;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); font-weight: 500; }
+    .input {
+      flex: 1; min-width: 0; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font-size: 0.95rem;
+    }
+    form { display: flex; gap: 8px; margin-bottom: 14px; }
+    .pill {
+      font-size: 0.72rem; font-weight: 600; color: var(--bg); background: var(--accent-2);
+      padding: 2px 8px; border-radius: 999px; letter-spacing: 0.02em;
+    }
+    .filters { display: flex; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.85rem; text-transform: capitalize;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .list { list-style: none; margin: 0; padding: 0; }
+    .todo {
+      display: flex; align-items: center; gap: 10px; padding: 9px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .todo:last-child { border-bottom: 0; }
+    .todo .txt { flex: 1; cursor: pointer; }
+    .todo.done .txt { text-decoration: line-through; color: var(--muted); }
+    .del {
+      background: transparent; color: var(--danger); border: 0; cursor: pointer;
+      font-size: 1.2rem; line-height: 1; padding: 0 6px;
+    }
+    .empty { color: var(--muted); font-style: italic; margin: 8px 0 0; }
+    .diag .state {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+      padding: 12px; overflow: auto; font-size: 0.82rem; margin: 10px 0 0;
+      max-height: 260px;
+    }
+    .diag p { color: var(--muted); margin: 0; }
+    .diag strong { color: var(--accent); }
+    footer { max-width: 720px; margin: 8px auto 0; color: var(--muted); font-size: 0.82rem; text-align: center; }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <footer>
+    Built by an automated Claude Code routine — reconciler in
+    <code>vdom-core.js</code>, demo in <code>app.js</code>.
+  </footer>
+
+  <!-- the identical core used by the Node tests + CLI -->
+  <script src="vdom-core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
