@@ -398,7 +398,7 @@ routine works down it in order.
 
 - [x] How to Build a Web Framework (in Less Than 20 Lines of Code) — 2026-12-09
 - [x] Build Yourself a Redux — 2026-12-11
-- [ ] How to write your own Virtual DOM
+- [x] How to write your own Virtual DOM — 2026-12-12
 - [ ] Build A Realtime Serverless GraphQL API with WebSockets on AWS
 
 ### HTML and CSS — Game Development (one-off)

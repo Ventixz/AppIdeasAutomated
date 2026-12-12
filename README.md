@@ -63,7 +63,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | Section | Status |
 | --- | --- |
 | HTML and CSS | ✅ **3 / 3** vanilla HTML/CSS/JS projects + a 2026-12-10 Breakout one-off (Game Dev, vanilla) |
-| Miscellaneous (build-your-own) | 🔨 In progress — **2 / 4** |
+| Miscellaneous (build-your-own) | 🔨 In progress — **3 / 4** |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1903,6 +1903,46 @@ and asserts the DOM and `window.__store.getState()` agree. The routine continues
 down the Miscellaneous subsection (write your own Virtual DOM next) one project
 per day.
 
+Day 180 (2026-12-12) is the subsection's third entry, **How to Write Your Own
+Virtual DOM**. The idea is one thing taken seriously: describe the UI as a cheap
+tree of plain objects, and when state changes build a new tree and **reconcile**
+it against the old one so only the DOM operations that actually changed ever
+run — so you write UI as `view(state)` and never touch `document` by hand, yet
+the page updates in place instead of being rebuilt. The build is that whole
+machinery in one dependency-free file (`vdom-core.js`, CommonJS for Node and
+`window.VDOM` in the browser, the *same* code everywhere), and goes a step past
+the reference tutorial. It gets right: **(1)** `h(type, props, …children)`
+hyperscript that flattens nested arrays, drops `null`/`false`/`undefined`
+children and lifts out `key`, so `list.map(...)` and `cond && h(...)` just work;
+**(2)** central prop handling shared by create *and* patch — `onClick`-style
+listeners added/removed through `add`/`removeEventListener` (so handlers never
+leak or double-fire, and an identical handler ref across renders isn't
+re-bound), boolean props like `checked` driven as DOM properties *and*
+attributes, `value` kept controlled, `className`→`class`, object `style`;
+**(3)** a `changed()` test that decides patch-in-place vs. wholesale replace, so
+same-type nodes **keep their identity** across renders; **(4)** a positional
+child diff that removes surplus children **from the end first** so removals never
+shift the indices under the walk (the classic naive-diff bug, pinned by a
+regression test); **(5)** a **keyed** child diff that, when every child carries a
+`key`, moves existing nodes on reorder with `insertBefore` instead of rebuilding
+the list — preserving focus/scroll/transitions; and **(6)** a `createApp`
+`state → view → patch` loop. Crucially the core never references `document`: it
+talks to an injected document interface, so it ships a correct in-memory DOM
+(`MiniDocument`/`MiniElement`/`MiniText`) and the whole reconciler — normally the
+most browser-coupled thing imaginable — is **fully unit-testable headless**,
+plus `renderToString` for SSR. It ships **~4,000 dependency-free assertions**
+(two fuzz runs dominate: 1,500 reconciliations of random trees checked
+byte-identical against a from-scratch rebuild of the target, and 800 keyed
+shuffle/add/drop runs checked for both correct order and node reuse), a
+**browser demo** (counter + keyed todo list with a live "DOM mutations on the
+last render" counter — a few ops per update, not a full rebuild), a **Node CLI**
+with SSR / reconciliation / app-loop demos driven entirely against `MiniDOM`,
+and a **Playwright e2e** that drives every control and asserts the DOM,
+`window.__store.getState()`, *and node identity* (a stamped node survives a
+sibling's change) all agree. Next in the subsection is a realtime serverless
+GraphQL API — which needs AWS and so may fall outside this routine's vanilla,
+fully-verifiable-in-run bar; the routine will assess it on its day.
+
 ## Projects built so far
 
 | # | Project | Tier | Date |
@@ -2086,6 +2126,7 @@ per day.
 | 177 | [Web Framework (from scratch)](./projects/phase3-miscellaneous/web-framework/) | Miscellaneous · Source 3 | 2026-12-09 |
 | 178 | [Breakout](./projects/phase3-html-css/breakout/) | HTML and CSS · Game Dev (one-off) · Source 3 | 2026-12-10 |
 | 179 | [Redux (from scratch)](./projects/phase3-miscellaneous/redux/) | Miscellaneous · Source 3 | 2026-12-11 |
+| 180 | [Virtual DOM (from scratch)](./projects/phase3-miscellaneous/vdom/) | Miscellaneous · Source 3 | 2026-12-12 |
 
 ## Repository layout
 
@@ -2199,6 +2240,7 @@ projects/
   phase3-miscellaneous/       # Source 3 (project-based-learning) — Miscellaneous (build-your-own) subsection, pure JS
     web-framework/            # an Express from scratch: route matching as a compiler (:param, *, optional, mount prefix w/ boundary), safe percent-decoding that never throws, ordered middleware + short-circuit, error handling as a second track (next(err) or throw), mounts that rewrite+restore req.url; one http-free engine behind Node's real server (notes JSON API + HTML client, --smoke over real HTTP), 4,500+ checks + a Playwright e2e
     redux/                    # Redux from scratch — the full public API (createStore/combineReducers/applyMiddleware/compose/bindActionCreators) with the invariants a gist skips: reducer-time guards (getState/subscribe/dispatch throw while reducing; isDispatching resets in finally), copy-on-write listeners (unsubscribe mid-notification can't skip/crash), combineReducers that keeps state identity when unchanged + rejects undefined slices, applyMiddleware as a dispatch-rewriting enhancer (late-bound dispatch, thunk in one line); one DOM-free module (CommonJS + window.Redux) behind a browser counter+todo demo (DOM is a pure fn of getState) + a Node CLI todo app w/ undoable enhancer (--smoke), 9,600+ checks + a Playwright e2e
+    vdom/                     # a Virtual DOM from scratch — h() hyperscript (flattens arrays, drops null/false children, lifts key), createElement, a changed()-driven patch that reuses same-type nodes, a positional child diff that removes from the end first (no index-shift bug) + a keyed diff that moves nodes on reorder via insertBefore, central prop/event/boolean/style handling (listeners add+remove, no double-bind), a createApp state→view→patch loop; the core never touches document — it talks to an injected DOM, so it ships an in-memory MiniDOM making the whole reconciler unit-testable headless, plus renderToString for SSR; ~4,000 checks (fuzz: random trees patched byte-identical to a fresh rebuild; keyed shuffle runs assert order + node reuse) behind a browser counter+keyed-todo demo w/ a live DOM-op counter + a Node CLI (SSR/reconcile/app-loop) + a Playwright e2e that checks the DOM, live state and node identity agree
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```
