@@ -63,7 +63,8 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | Section | Status |
 | --- | --- |
 | HTML and CSS | ✅ **3 / 3** vanilla HTML/CSS/JS projects + a 2026-12-10 Breakout one-off (Game Dev, vanilla) |
-| Miscellaneous (build-your-own) | 🔨 In progress — **3 / 4** |
+| Miscellaneous — JavaScript (build-your-own) | ✅ **3 / 3** buildable (Web Framework, Redux, Virtual DOM); the 4th, an AWS serverless GraphQL API, is out of the routine's headless-verifiable bar and skipped |
+| Miscellaneous — Python list, built in vanilla JS | 🔨 In progress — **1** (Simple Interpreter) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1939,9 +1940,52 @@ last render" counter — a few ops per update, not a full rebuild), a **Node CLI
 with SSR / reconciliation / app-loop demos driven entirely against `MiniDOM`,
 and a **Playwright e2e** that drives every control and asserts the DOM,
 `window.__store.getState()`, *and node identity* (a stamped node survives a
-sibling's change) all agree. Next in the subsection is a realtime serverless
-GraphQL API — which needs AWS and so may fall outside this routine's vanilla,
-fully-verifiable-in-run bar; the routine will assess it on its day.
+sibling's change) all agree.
+
+Day 181 (2026-12-13) is **Build a Simple Interpreter** (Ruslan Spivak's *Let's
+Build A Simple Interpreter*) — the first entry of the source's **other**
+build-your-own list (Python > Miscellaneous), reimplemented in the routine's
+vanilla-JS toolchain. First, though, the JavaScript Miscellaneous subsection's
+fourth and last entry — *Build A Realtime Serverless GraphQL API with WebSockets
+on AWS* — is **skipped**: it needs a live AWS account and a cloud deployment, so
+it can't be built and **fully tested/verified headless inside a single run**
+(this routine's standing bar), the same reason the React/Angular/Vue/Node
+framework subsections were stepped past. The interpreter, by contrast, is pure
+text-in / result-out and verifies completely offline. The build is the classic
+four-stage pipeline for a **Pascal subset** in one dependency-free, DOM/IO-free
+file (`interpreter-core.js`, CommonJS for Node and `window.Interp` in the
+browser, the *same* code everywhere) — `source → Lexer → tokens → Parser → AST →
+SemanticAnalyzer → Interpreter` — taken a step past the reference from a
+calculator to a small **real language**. It gets right: **(1)** a **lexer** that
+reads `:=`/`<>`/`<=`/`>=` as single tokens, treats `{…}` and `(*…*)` as
+comments, handles `'it''s'` doubled-quote escaping, keeps keywords
+case-insensitive while identifiers fold to a stable key, and reads a real literal
+as a dot *followed by a digit* so the program-ending `.` isn't swallowed — every
+token line/column-tracked; **(2)** a **recursive-descent parser**, one method per
+grammar rule lowest-precedence first, so `2 + 3 * 4` and `(1 < 2) AND (2 < 3)`
+bind correctly with no precedence table, and one token of lookahead
+distinguishes a variable from a call; **(3)** a **semantic pass** over scoped
+symbol tables that rejects what a grammar can't see — undeclared names,
+duplicate declarations, calling a non-callable, proc-as-func mix-ups, and
+**wrong argument arity** — resolving each call to its symbol; **(4)** **tagged
+runtime values** (`INTEGER`/`REAL`/`BOOLEAN`/`STRING`) so `/` yields a real while
+`DIV`/`MOD` demand ints, int widens to real on assignment but a non-integral real
+into an int slot is a runtime error, and `AND`/`OR` **short-circuit**; and
+**(5)** a **call stack of activation records** with a defined two-level
+(local → global) scoping model — enough that `fact(6)=720`, `fib(15)=610` and
+`gcd(48,36)=12` recurse correctly — guarded by a step limit that turns an
+infinite loop into a clean error. It ships **~2,600 dependency-free assertions**
+(two fuzz runs dominate: 1,500 random integer expressions checked against a
+precedence-faithful reference evaluator, and 1,000 random boolean/relational
+expressions against a JS oracle), a **browser playground** (editor + Run, with
+live Output / final Globals / parsed AST / Token-stream panels, and typed located
+errors), a **Node CLI** (bundled demos, a file runner, `tokens`/`ast`
+inspectors, a REPL, and an asserted `--smoke`), and a **Playwright e2e** that
+runs programs through the real page and asserts output, globals, the AST/token
+inspectors, keyboard-run, and that broken programs surface Semantic/Runtime
+errors rather than crashing. The routine continues down the Python Miscellaneous
+list (a simple blockchain, a JIT, Game of Life, a tic-tac-toe AI, terminal
+Snake, a tiny Git) one buildable project per day.
 
 ## Projects built so far
 
@@ -2127,6 +2171,7 @@ fully-verifiable-in-run bar; the routine will assess it on its day.
 | 178 | [Breakout](./projects/phase3-html-css/breakout/) | HTML and CSS · Game Dev (one-off) · Source 3 | 2026-12-10 |
 | 179 | [Redux (from scratch)](./projects/phase3-miscellaneous/redux/) | Miscellaneous · Source 3 | 2026-12-11 |
 | 180 | [Virtual DOM (from scratch)](./projects/phase3-miscellaneous/vdom/) | Miscellaneous · Source 3 | 2026-12-12 |
+| 181 | [Simple Interpreter (Pascal subset)](./projects/phase3-miscellaneous/interpreter/) | Miscellaneous · Source 3 | 2026-12-13 |
 
 ## Repository layout
 
@@ -2241,6 +2286,7 @@ projects/
     web-framework/            # an Express from scratch: route matching as a compiler (:param, *, optional, mount prefix w/ boundary), safe percent-decoding that never throws, ordered middleware + short-circuit, error handling as a second track (next(err) or throw), mounts that rewrite+restore req.url; one http-free engine behind Node's real server (notes JSON API + HTML client, --smoke over real HTTP), 4,500+ checks + a Playwright e2e
     redux/                    # Redux from scratch — the full public API (createStore/combineReducers/applyMiddleware/compose/bindActionCreators) with the invariants a gist skips: reducer-time guards (getState/subscribe/dispatch throw while reducing; isDispatching resets in finally), copy-on-write listeners (unsubscribe mid-notification can't skip/crash), combineReducers that keeps state identity when unchanged + rejects undefined slices, applyMiddleware as a dispatch-rewriting enhancer (late-bound dispatch, thunk in one line); one DOM-free module (CommonJS + window.Redux) behind a browser counter+todo demo (DOM is a pure fn of getState) + a Node CLI todo app w/ undoable enhancer (--smoke), 9,600+ checks + a Playwright e2e
     vdom/                     # a Virtual DOM from scratch — h() hyperscript (flattens arrays, drops null/false children, lifts key), createElement, a changed()-driven patch that reuses same-type nodes, a positional child diff that removes from the end first (no index-shift bug) + a keyed diff that moves nodes on reorder via insertBefore, central prop/event/boolean/style handling (listeners add+remove, no double-bind), a createApp state→view→patch loop; the core never touches document — it talks to an injected DOM, so it ships an in-memory MiniDOM making the whole reconciler unit-testable headless, plus renderToString for SSR; ~4,000 checks (fuzz: random trees patched byte-identical to a fresh rebuild; keyed shuffle runs assert order + node reuse) behind a browser counter+keyed-todo demo w/ a live DOM-op counter + a Node CLI (SSR/reconcile/app-loop) + a Playwright e2e that checks the DOM, live state and node identity agree
+    interpreter/              # a Simple Interpreter from scratch — the full source→Lexer→tokens→Parser→AST→SemanticAnalyzer→Interpreter pipeline for a Pascal subset (the first entry of the source's Python Miscellaneous list, built in vanilla JS; the JS list's 4th entry, an AWS serverless GraphQL API, is skipped as unbuildable headless). A real lexer (:=/<>/<=/>= as single tokens, {…}/(*…*) comments, 'it''s' doubled-quote escape, case-insensitive keywords, real = dot-then-digit so the final . survives, line/col tracked); a recursive-descent parser one method per rule so precedence is correct with no table; a semantic pass over scoped symbol tables catching undeclared/duplicate names, non-callables, proc/func mix-ups and wrong call arity; tagged runtime values (INTEGER/REAL/BOOLEAN/STRING) so / is real but DIV/MOD need ints, int widens to real, AND/OR short-circuit; a call stack of activation records with a defined local→global scoping model so fact/fib/gcd recurse, guarded by a step limit. The one DOM/IO-free core (CommonJS + window.Interp) backs a browser playground (editor + Output/Globals/AST/Tokens panels, typed located errors) + a Node CLI (demos, file runner, tokens/ast inspectors, REPL, --smoke); ~2,600 checks (fuzz: 1,500 integer exprs vs a precedence-faithful oracle, 1,000 boolean exprs vs a JS oracle) + a Playwright e2e
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```

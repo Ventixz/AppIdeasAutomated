@@ -399,7 +399,43 @@ routine works down it in order.
 - [x] How to Build a Web Framework (in Less Than 20 Lines of Code) — 2026-12-09
 - [x] Build Yourself a Redux — 2026-12-11
 - [x] How to write your own Virtual DOM — 2026-12-12
-- [ ] Build A Realtime Serverless GraphQL API with WebSockets on AWS
+- [—] Build A Realtime Serverless GraphQL API with WebSockets on AWS — **skipped
+  2026-12-13** (out of the routine's bar — see below)
+
+**The JavaScript > Miscellaneous subsection is now exhausted for this routine.**
+Its first three entries were built (Web Framework, Redux, Virtual DOM). The
+fourth and last, *Build A Realtime Serverless GraphQL API with WebSockets on
+AWS*, needs a live **AWS account** and a cloud deployment: it can't be built and
+**fully tested/verified headless inside a single run**, which is this routine's
+established bar (vanilla, dependency-free, DOM/IO-free core + large test suite +
+e2e). This is the same reason the source's framework/stack subsections (React
+Native, React, Angular, Node, Vue, …) were stepped past on 2026-12-09. So the
+entry is marked skipped (`[—]`), and the routine continues with the next
+buildable "build-your-own" list — the source's **Python > Miscellaneous**
+subsection — reimplemented in the routine's established vanilla-JS / Node /
+Playwright toolchain.
+
+### Miscellaneous (build-your-own) — Python list, built in vanilla JS
+
+Unlocked 2026-12-13 after the JavaScript Miscellaneous subsection was exhausted.
+Source: the **Python > Miscellaneous** subsection of project-based-learning
+(build-your-own-X style). The routine works down it in order, building each in
+vanilla JS to its usual bar.
+
+- [x] Build a Simple Interpreter — 2026-12-13
+- [ ] Build a Simple Blockchain in Python
+- [ ] Writing a basic x86-64 JIT compiler from scratch in stock Python
+- [ ] Build the Game of Life
+- [ ] Write a Tic-Tac-Toe AI
+- [ ] Build the game "Snake" in the terminal
+- [ ] Write yourself a Git
+
+> The list also contains entries that need OpenCV + iOS (Gas Pump Scanner),
+> Apache Kafka (distributed streaming), or system-level Linux ptrace (low-level
+> debugger) and OS-specific audio/mic (voice assistant). Those fall outside the
+> routine's dependency-free, headless-verifiable bar for the same reasons as the
+> AWS entry, and will be assessed/skipped on their day; the pure-logic entries
+> above form the buildable run.
 
 ### HTML and CSS — Game Development (one-off)
 
