@@ -399,7 +399,38 @@ routine works down it in order.
 - [x] How to Build a Web Framework (in Less Than 20 Lines of Code) — 2026-12-09
 - [x] Build Yourself a Redux — 2026-12-11
 - [x] How to write your own Virtual DOM — 2026-12-12
-- [ ] Build A Realtime Serverless GraphQL API with WebSockets on AWS
+- [x] Build A Realtime (Serverless) GraphQL API with WebSockets — 2026-12-14
+      *(reimplemented dependency-free, no AWS — see note)*
+
+**Miscellaneous complete — all 4 projects built.** The fourth entry is
+_"Build A Realtime Serverless GraphQL API with WebSockets **on AWS**."_ The "on
+AWS" is deployment (API Gateway sockets + Lambda resolvers + AppSync/DynamoDB
+fan-out) and can't be stood up or **verified** inside a routine run. Following
+the same precedent as [Breakout](./projects/phase3-html-css/breakout/)
+(a Phaser tutorial reimplemented with no Phaser), the routine built the entry's
+actual substance — a realtime GraphQL API whose subscriptions push over
+WebSockets — with **no AWS and no libraries**: a from-scratch GraphQL engine
+(lexer/parser/executor/projection), an async PubSub bus, and the **WebSocket
+wire protocol itself (RFC 6455: hand-written SHA-1, handshake and frame codec)**.
+It ships a DOM-free core, a **189-assertion** test suite (engine, pubsub,
+SHA-1-vs-crypto, frame-codec round-trips, and a real server+client round-trip
+over TCP), a Node CLI, a self-contained browser chat demo, and a Playwright e2e
+in which a browser's **native `WebSocket`** drives the hand-written server over a
+real socket. Lives in
+[`projects/phase3-miscellaneous/graphql-realtime`](./projects/phase3-miscellaneous/graphql-realtime/).
+
+With this, every project of Source 3 that can be built to the routine's bar —
+vanilla, dependency-free, fully tested and verified in-run — is complete: the
+three top-of-section vanilla HTML/CSS/JS projects, the one-off Breakout, and all
+four Miscellaneous build-your-own projects. The remaining
+project-based-learning sections are framework/stack tutorials (React Native,
+React, Next.js, Angular, Node, Vue, Hapi/Express, D3, Phaser, Electron) or the
+Python list, each requiring a build toolchain, a third-party framework, or an
+external account/service that can't be produced and verified headless here. The
+**next run** picks up from the top of the first such buildable set it can reach
+to this bar, or selects a **fourth source** repo in the same spirit if none
+remains — per the routine's standing "once you run out, find another project
+repo" instruction.
 
 ### HTML and CSS — Game Development (one-off)
 

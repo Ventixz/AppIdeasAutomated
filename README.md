@@ -63,7 +63,7 @@ See [`PROGRESS.md`](./PROGRESS.md) for the live checklist. Quick snapshot:
 | Section | Status |
 | --- | --- |
 | HTML and CSS | ✅ **3 / 3** vanilla HTML/CSS/JS projects + a 2026-12-10 Breakout one-off (Game Dev, vanilla) |
-| Miscellaneous (build-your-own) | 🔨 In progress — **3 / 4** |
+| Miscellaneous (build-your-own) | ✅ Complete — **4 / 4** (incl. the AWS GraphQL entry, reimplemented with no AWS) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -1943,6 +1943,53 @@ sibling's change) all agree. Next in the subsection is a realtime serverless
 GraphQL API — which needs AWS and so may fall outside this routine's vanilla,
 fully-verifiable-in-run bar; the routine will assess it on its day.
 
+Day 181 (2026-12-14) is the subsection's fourth and final entry, **Build A
+Realtime Serverless GraphQL API with WebSockets on AWS** — and the "on AWS" is
+the part that can't be stood up or **verified** inside a run (API Gateway
+sockets, Lambda resolvers, AppSync/DynamoDB fan-out). So, exactly as the
+2026-12-10 Breakout day reimplemented a Phaser tutorial with **no Phaser**, this
+day builds the entry's actual substance — a realtime GraphQL API whose
+subscriptions push over WebSockets — with **no AWS and no libraries** (no
+`graphql`, no `apollo`, no `ws`). Four hand-written layers, each independently
+tested: **(1)** a real GraphQL engine in one dependency-free file
+(`graphql-core.js`) — a lexer (names/ints/floats/strings-with-escapes/comments,
+line-col tracking), a recursive-descent parser (shorthand + named query /
+mutation / subscription, aliases, arguments, typed variables with defaults,
+list/object/enum/null literals, fragments with cycle detection), an executor
+that substitutes variables, runs nested/async resolvers and **projects** the
+result down to exactly the requested selection set, and an async **PubSub** bus
+whose `subscribe(topic)` returns an async iterator that correctly handles both
+publish-before-pull and pull-before-publish; **(2)** the **WebSocket wire
+protocol from scratch** (`ws-protocol.js`) with *zero* dependencies — **not even
+`crypto`**: a pure-JS **SHA-1** (RFC 3174) + base64 computing the
+`Sec-WebSocket-Accept` handshake value, and a streaming **frame codec**
+(`encodeFrame`/`FrameDecoder`) handling FIN, opcodes, the 7/16/64-bit length
+forms, client mask-reversal, and frames split or merged across TCP chunks;
+**(3)** a realtime server (`ws-server.js`) over Node's built-in `http`/`net`
+speaking the `graphql-transport-ws` subprotocol (`connection_init`/`ack`,
+`subscribe`, `next`, `complete`, `ping`/`pong`), plus a matching from-scratch
+client so the CLI and tests drive a real socket with no dependency; and **(4)** a
+self-contained browser **chat demo** that runs the same engine in-memory
+(channels from a query, send = a `postMessage` mutation, the live feed driven by
+a real `messageAdded` subscription), with a raw subscription-stream panel, a
+query console, and an auto-chatter bot. The realtime hook is the point: a
+`postMessage` mutation **publishes** to the channel topic so `messageAdded`
+subscribers receive it live, filtered by channel, with unsubscribe freeing the
+server-side PubSub entry. It ships **189 dependency-free assertions** (engine,
+pubsub, SHA-1 cross-checked against Node's `crypto` on 50 random inputs and the
+RFC 6455 example, frame-codec round-trips at every length boundary masked and
+unmasked and across split chunks, **and a real server + real client round-trip
+over TCP**), a **Node CLI** (`node cli.js net` drives the real server with two
+WS clients), and a **Playwright e2e** in which a browser's **native `WebSocket`**
+completes the handshake against the hand-written server and receives a realtime
+push over a real socket — the strongest proof the RFC 6455 implementation is
+correct. With it the **Miscellaneous subsection is complete (4 / 4)**. Every
+project of Source 3 that can be built to the routine's bar is now done; the
+remaining sections are framework/stack or Python tutorials needing a toolchain,
+a third-party framework or an external account, so the next run picks up from the
+first buildable set it can reach to this bar, or selects a fourth source in the
+same spirit.
+
 ## Projects built so far
 
 | # | Project | Tier | Date |
@@ -2127,6 +2174,7 @@ fully-verifiable-in-run bar; the routine will assess it on its day.
 | 178 | [Breakout](./projects/phase3-html-css/breakout/) | HTML and CSS · Game Dev (one-off) · Source 3 | 2026-12-10 |
 | 179 | [Redux (from scratch)](./projects/phase3-miscellaneous/redux/) | Miscellaneous · Source 3 | 2026-12-11 |
 | 180 | [Virtual DOM (from scratch)](./projects/phase3-miscellaneous/vdom/) | Miscellaneous · Source 3 | 2026-12-12 |
+| 181 | [Realtime GraphQL API + WebSockets (from scratch, no AWS)](./projects/phase3-miscellaneous/graphql-realtime/) | Miscellaneous · Source 3 | 2026-12-14 |
 
 ## Repository layout
 
@@ -2241,6 +2289,7 @@ projects/
     web-framework/            # an Express from scratch: route matching as a compiler (:param, *, optional, mount prefix w/ boundary), safe percent-decoding that never throws, ordered middleware + short-circuit, error handling as a second track (next(err) or throw), mounts that rewrite+restore req.url; one http-free engine behind Node's real server (notes JSON API + HTML client, --smoke over real HTTP), 4,500+ checks + a Playwright e2e
     redux/                    # Redux from scratch — the full public API (createStore/combineReducers/applyMiddleware/compose/bindActionCreators) with the invariants a gist skips: reducer-time guards (getState/subscribe/dispatch throw while reducing; isDispatching resets in finally), copy-on-write listeners (unsubscribe mid-notification can't skip/crash), combineReducers that keeps state identity when unchanged + rejects undefined slices, applyMiddleware as a dispatch-rewriting enhancer (late-bound dispatch, thunk in one line); one DOM-free module (CommonJS + window.Redux) behind a browser counter+todo demo (DOM is a pure fn of getState) + a Node CLI todo app w/ undoable enhancer (--smoke), 9,600+ checks + a Playwright e2e
     vdom/                     # a Virtual DOM from scratch — h() hyperscript (flattens arrays, drops null/false children, lifts key), createElement, a changed()-driven patch that reuses same-type nodes, a positional child diff that removes from the end first (no index-shift bug) + a keyed diff that moves nodes on reorder via insertBefore, central prop/event/boolean/style handling (listeners add+remove, no double-bind), a createApp state→view→patch loop; the core never touches document — it talks to an injected DOM, so it ships an in-memory MiniDOM making the whole reconciler unit-testable headless, plus renderToString for SSR; ~4,000 checks (fuzz: random trees patched byte-identical to a fresh rebuild; keyed shuffle runs assert order + node reuse) behind a browser counter+keyed-todo demo w/ a live DOM-op counter + a Node CLI (SSR/reconcile/app-loop) + a Playwright e2e that checks the DOM, live state and node identity agree
+    graphql-realtime/         # the AWS GraphQL entry, reimplemented with NO AWS and NO libraries: a real GraphQL engine (lexer, recursive-descent parser w/ queries/mutations/subscriptions, aliases, typed variables+defaults, fragments; executor w/ variable substitution, nested/async resolvers, selection-set projection; async PubSub bus) + the WebSocket wire protocol from scratch — not even crypto (pure-JS SHA-1+base64 for the Sec-WebSocket-Accept handshake, a streaming frame codec w/ FIN/opcodes/7-16-64-bit lengths/client-mask-reversal/chunk-reassembly) + a realtime server over Node http/net speaking graphql-transport-ws (subscriptions push on each publish) w/ a from-scratch client; a chat domain where postMessage publishes to messageAdded; 189 checks (SHA-1 cross-checked vs crypto, frame round-trips at every length boundary, a real server+client round-trip over TCP) behind a self-contained browser chat demo (live subscription feed + query console + bot) + a Node CLI (node cli.js net drives the real server) + a Playwright e2e where a browser's native WebSocket completes the handshake against the hand-written server
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```
