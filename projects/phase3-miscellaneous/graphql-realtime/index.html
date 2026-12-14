@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Realtime GraphQL Chat</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">◈</span>
+    <div>
+      <h1>Realtime GraphQL</h1>
+      <p class="tagline">a from-scratch GraphQL engine with live subscriptions — no AWS, no libraries</p>
+    </div>
+  </div>
+  <div class="status">
+    <span id="conn-dot" class="dot live"></span>
+    <span id="conn-label">subscription live</span>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- Channels -->
+  <aside class="panel channels">
+    <h2>Channels</h2>
+    <ul id="channel-list" class="channel-list"></ul>
+    <form id="new-channel" class="new-channel" autocomplete="off">
+      <input id="channel-name" type="text" placeholder="new channel…" maxlength="24" />
+      <button type="submit" title="createChannel mutation">+</button>
+    </form>
+  </aside>
+
+  <!-- Live feed -->
+  <section class="panel feed">
+    <div class="feed-head">
+      <h2 id="feed-title"># general</h2>
+      <label class="bot-toggle">
+        <input type="checkbox" id="bot-toggle" />
+        <span>auto-chatter bot</span>
+      </label>
+    </div>
+    <div id="messages" class="messages" aria-live="polite"></div>
+    <form id="compose" class="compose" autocomplete="off">
+      <input id="author" class="author" type="text" value="you" maxlength="16" aria-label="author" />
+      <input id="text" class="text" type="text" placeholder="message… (sent as a GraphQL mutation)" maxlength="500" aria-label="message" />
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+  <!-- Live protocol view -->
+  <aside class="panel wire">
+    <div class="wire-tabs">
+      <button class="tab active" data-tab="stream">subscription stream</button>
+      <button class="tab" data-tab="console">query console</button>
+    </div>
+
+    <div id="tab-stream" class="tab-body">
+      <p class="hint">Every <code>postMessage</code> mutation publishes to the
+        <code>messageAdded</code> subscription. These are the raw payloads the
+        subscription delivered, newest first:</p>
+      <div id="stream" class="stream"></div>
+    </div>
+
+    <div id="tab-console" class="tab-body hidden">
+      <p class="hint">Type a GraphQL query or mutation and run it against the
+        live in-browser engine:</p>
+      <textarea id="query-input" spellcheck="false">{
+  channels { id name }
+  messageCount
+}</textarea>
+      <button id="run-query">Run ▸</button>
+      <pre id="query-output" class="output"></pre>
+    </div>
+  </aside>
+</main>
+
+<footer class="footer">
+  <p>Part of an <strong>automated daily routine</strong> — see the
+    <a href="../../../README.md">repository README</a>. The engine, PubSub and
+    WebSocket wire protocol are all hand-built and run identically in Node (CLI
+    &amp; tests) and here in your browser. This page runs the engine in-memory;
+    for the real networked path run <code>node ws-server.js</code>.</p>
+</footer>
+
+<script src="graphql-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
