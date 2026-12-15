@@ -441,3 +441,60 @@ Built by the concurrent 2026-12-10 run described in the note above. It lives in
 the usual DOM-free core, 128-assertion test suite, Node CLI (with a
 board-clearing bot) and Playwright e2e. The main line continues from the
 **Miscellaneous** list above.
+
+---
+
+## Source 3 complete — project-based-learning is exhausted (to this routine's bar)
+
+Every project in [practical-tutorials/project-based-learning](https://github.com/practical-tutorials/project-based-learning)
+that can be built to the routine's bar — vanilla, dependency-free, fully tested
+and verified in-run — is done: the three top-of-section vanilla HTML/CSS/JS
+projects, the one-off Breakout, and all four Miscellaneous build-your-own
+projects. The remaining sections are framework/stack tutorials (React Native,
+React, Next.js, Angular, Node, Vue, Hapi/Express, D3, Phaser, Electron) or the
+Python list, each requiring a build toolchain, a third-party framework, or an
+external account/service that can't be produced and verified headless here.
+
+Per the routine's standing instruction ("once you run out, find another project
+repo that gives you tasks or projects to do"), the routine picked a **fourth
+source** and continues from the top with the same one-project-per-day,
+easiest-first rules (see **Phase 4** below).
+
+---
+
+## Phase 4 — new source: build-your-own-x
+
+Unlocked 2026-12-15 after Source 3 was exhausted. Source:
+[codecrafters-io/build-your-own-x](https://github.com/codecrafters-io/build-your-own-x)
+— the canonical "Build your own \<technology\>" list, a huge curated set of
+from-scratch tutorials grouped by topic (3D renderer, database, git, regex
+engine, shell, template engine, web server, …). It was the on-deck candidate
+named when Source 3 was chosen.
+
+The list is organised by topic, not by difficulty, so — exactly as Source 3 did
+with its HTML/CSS entry point — the routine starts with the most
+beginner-friendly category that has **pure-JavaScript, dependency-free entries
+it can build and verify in full**: the **Template Engine** category. It works
+through the buildable-to-bar categories one project per day, skipping entries
+that need a toolchain, a third-party framework, or an external account/service
+(the same bar as every prior source).
+
+### Template Engine
+
+- [x] Template Engine (from-scratch, safe expression language) — 2026-12-15
+
+The two pure-JS entries in this category — _"JavaScript template engine in just
+20 lines"_ and _"Understanding JavaScript Micro-Templating"_ — both build the
+classic `new Function`-based interpolator. This routine built the substance of
+the category to its usual bar instead: a **logic-ful** engine with its own
+tokenizer, **Pratt expression parser**, statement grammar, tree-walking
+evaluator, autoescaping, a filter pipeline, loops with a `loop` helper, `set`,
+and `{% include %}` partials — parsed and interpreted, never `eval`-ed, so a
+template can never reach the host. It ships a DOM/IO-free core, a
+**164-assertion** test suite, a Node CLI, a self-contained browser playground,
+and a Playwright e2e (12 checks) that drives the playground in a real browser.
+Lives in
+[`projects/phase4-build-your-own-x/template-engine`](./projects/phase4-build-your-own-x/template-engine/).
+
+The **next run** continues down build-your-own-x, picking the next
+buildable-to-bar category/entry from the top.
