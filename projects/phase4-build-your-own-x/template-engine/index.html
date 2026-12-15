@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Template Engine Playground</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Template Engine <span class="sub">— built from scratch, no dependencies</span></h1>
+    <p class="tagline">
+      A logic-ful template language with its own lexer, Pratt expression parser,
+      statement grammar and renderer — all in one vanilla JS file. Edit the
+      template or the data; output re-renders live.
+    </p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="col">
+        <label for="tpl">Template</label>
+        <textarea id="tpl" spellcheck="false" aria-label="Template source"></textarea>
+      </div>
+      <div class="col">
+        <label for="data">Context data (JSON)</label>
+        <textarea id="data" spellcheck="false" aria-label="Context JSON"></textarea>
+        <div class="controls">
+          <label class="check"><input type="checkbox" id="autoescape" checked /> autoescape HTML</label>
+          <span id="status" class="status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel out">
+      <div class="col">
+        <label for="output">Rendered output (source)</label>
+        <pre id="output" class="output" aria-label="Rendered output source"></pre>
+      </div>
+      <div class="col">
+        <label for="preview">Preview</label>
+        <iframe id="preview" class="preview" title="Rendered preview" sandbox="allow-same-origin"></iframe>
+      </div>
+    </section>
+
+    <section class="examples">
+      <span>Examples:</span>
+      <button type="button" data-ex="users">User list</button>
+      <button type="button" data-ex="filters">Filters</button>
+      <button type="button" data-ex="logic">Logic &amp; loops</button>
+      <button type="button" data-ex="escape">Autoescaping</button>
+    </section>
+
+    <footer>
+      <p>
+        Part of <strong>AppIdeasAutomated</strong> — an automated Claude Code
+        routine. Source 4: <em>build-your-own-x</em>.
+      </p>
+    </footer>
+  </main>
+
+  <script src="template-core.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
