@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Regex Engine Playground</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Regex Engine <span class="sub">— built from scratch, no dependencies</span></h1>
+    <p class="tagline">
+      A regular-expression engine implemented end to end in one vanilla JS file:
+      a tokenizer, a recursive-descent parser, Thompson NFA compilation, a
+      linear-time <strong>Pike VM</strong> with capture groups, and a recursive
+      <strong>backtracking</strong> engine. It never calls the browser's own
+      <code>RegExp</code> to match — but it checks itself against it, live.
+    </p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="col">
+        <label for="pattern">Pattern</label>
+        <div class="pat-row">
+          <span class="slash">/</span>
+          <input id="pattern" type="text" spellcheck="false" aria-label="Regex pattern" />
+          <span class="slash">/</span>
+          <input id="flags" type="text" spellcheck="false" aria-label="Flags" class="flags" maxlength="4" />
+        </div>
+        <div class="controls">
+          <label class="check"><input type="checkbox" id="f-i" /> i <span class="dim">ignore case</span></label>
+          <label class="check"><input type="checkbox" id="f-s" /> s <span class="dim">dotall</span></label>
+          <label class="check"><input type="checkbox" id="f-m" /> m <span class="dim">multiline</span></label>
+          <label class="check"><input type="checkbox" id="f-g" checked /> g <span class="dim">all matches</span></label>
+        </div>
+        <label for="engine-sel" class="mt">Engine</label>
+        <div class="controls">
+          <label class="radio"><input type="radio" name="engine" value="nfa" checked /> Pike VM (NFA)</label>
+          <label class="radio"><input type="radio" name="engine" value="backtrack" /> Backtracking</label>
+        </div>
+      </div>
+      <div class="col">
+        <label for="subject">Test string</label>
+        <textarea id="subject" spellcheck="false" aria-label="Subject text"></textarea>
+        <div class="presets" id="presets"></div>
+      </div>
+    </section>
+
+    <section class="panel-wide">
+      <label>Result <span id="verified" class="verified" role="status" aria-live="polite"></span></label>
+      <div id="highlight" class="highlight" aria-live="polite"></div>
+      <div id="groups" class="groups"></div>
+      <div id="error" class="error" role="alert"></div>
+    </section>
+
+    <section class="panel-split">
+      <div class="col">
+        <label>Compiled NFA program <span class="dim">(Thompson construction)</span></label>
+        <pre id="program" class="program"></pre>
+      </div>
+      <div class="col">
+        <label>Catastrophic backtracking — why two engines?</label>
+        <div class="race-box">
+          <p class="race-intro">
+            The pattern <code>(a+)+$</code> is a classic <strong>ReDoS</strong>.
+            On a long string that doesn't match, the backtracking engine explores
+            an <em>exponential</em> number of paths — the same trap that freezes
+            real servers (and your browser's own <code>RegExp</code>). The Pike VM
+            stays linear. Drag the slider and race them.
+          </p>
+          <label class="slider-label">
+            Input length: <strong id="n-label">28</strong> × <code>"a"</code> + <code>"!"</code>
+          </label>
+          <input type="range" id="n-range" min="1" max="40" value="28" />
+          <button id="race-btn">▶ Race the two engines</button>
+          <div id="race-out" class="race-out"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        Part of <a href="https://github.com/Ventixz/AppIdeasAutomated">AppIdeasAutomated</a>,
+        an automated Claude Code routine. Build-your-own-x: a regex engine. The
+        green ✓ line above re-runs the browser's native <code>RegExp</code> on the
+        same inputs and confirms this engine agrees — the same oracle the test
+        suite uses across 6,000 fuzzed patterns.
+      </p>
+    </footer>
+  </main>
+
+  <script src="regex-core.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

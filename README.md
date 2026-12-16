@@ -78,7 +78,8 @@ framework, or an external account that can't be verified headless here.
 
 | Category | Status |
 | --- | --- |
-| Template Engine | 🔨 **1 / …** — a from-scratch, safe-expression template engine (2026-12-15) |
+| Template Engine | ✅ **1 / 1** — a from-scratch, safe-expression template engine (2026-12-15) |
+| Regex Engine | 🔨 **1 / …** — Thompson NFA + Pike VM + backtracker, with a live ReDoS race (2026-12-16) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -2031,6 +2032,38 @@ Lives in
 The next run continues down build-your-own-x from the next buildable-to-bar
 category.
 
+**2026-12-16 — Regex Engine.** The next build-your-own-x category, and a
+textbook fit for the routine's bar: a regular-expression engine implemented end
+to end, which *never calls the host `RegExp` to match*. A pattern is tokenized,
+parsed by recursive descent into an AST, and compiled to an NFA by **Thompson
+construction**; that one program is then run two completely different ways. The
+first is a **Pike VM** — it keeps the *set* of all currently-possible NFA states
+alive and advances them one input character at a time, so matching is
+**linear**, bounded by `program × input`, and still recovers capture groups
+(via per-thread save slots) and resolves greedy-vs-lazy by thread priority. This
+is how `grep` and Google's RE2 work. The second is a recursive **backtracking**
+engine — what Perl, Python and JavaScript's own `RegExp` use — which supports
+backreferences (not a regular language, so the NFA can't) but can explore an
+*exponential* number of paths. The headline lesson is `(a+)+$`: on a long
+non-matching string this classic **ReDoS** pattern makes the backtracker (and
+the host `RegExp`) run effectively forever, while the Pike VM answers in a
+fraction of a millisecond — the suite proves the NFA stays under a few thousand
+state-steps on inputs where the backtracker blows past a million. Correctness is
+pinned by an **independent oracle**: a seeded fuzz runs **6,000 random patterns**
+(alternation, groups, classes, greedy/lazy quantifiers, anchors, flags) against
+the host `RegExp` and fails on any disagreement in match index, extent or
+captures, with a second fuzz cross-checking the two engines against each other.
+The one honest boundary — the captured *value* of a group quantified over an
+empty match (`(a?)*`), where even JS/Perl, RE2 and grep disagree — is documented
+and bounded to its exact scope (the verdict and extent always match). It ships a
+DOM/IO-free core, a **145-assertion** test suite, a Node CLI (match / `--all` /
+`--replace` / `--nfa` / `--race` / `--demo`), a browser **playground** with a
+live compiled-NFA view and a slider-driven engine race, and a **Playwright e2e**
+(13 checks). Lives in
+[`projects/phase4-build-your-own-x/regex-engine`](./projects/phase4-build-your-own-x/regex-engine/).
+The next run continues down build-your-own-x from the next buildable-to-bar
+category.
+
 ## Projects built so far
 
 | # | Project | Tier | Date |
@@ -2217,6 +2250,7 @@ category.
 | 180 | [Virtual DOM (from scratch)](./projects/phase3-miscellaneous/vdom/) | Miscellaneous · Source 3 | 2026-12-12 |
 | 181 | [Realtime GraphQL API + WebSockets (from scratch, no AWS)](./projects/phase3-miscellaneous/graphql-realtime/) | Miscellaneous · Source 3 | 2026-12-14 |
 | 182 | [Template Engine (from scratch, safe expression language)](./projects/phase4-build-your-own-x/template-engine/) | Template Engine · Source 4 | 2026-12-15 |
+| 183 | [Regex Engine (Thompson NFA + Pike VM + backtracker)](./projects/phase4-build-your-own-x/regex-engine/) | Regex Engine · Source 4 | 2026-12-16 |
 
 ## Repository layout
 
@@ -2332,8 +2366,9 @@ projects/
     redux/                    # Redux from scratch — the full public API (createStore/combineReducers/applyMiddleware/compose/bindActionCreators) with the invariants a gist skips: reducer-time guards (getState/subscribe/dispatch throw while reducing; isDispatching resets in finally), copy-on-write listeners (unsubscribe mid-notification can't skip/crash), combineReducers that keeps state identity when unchanged + rejects undefined slices, applyMiddleware as a dispatch-rewriting enhancer (late-bound dispatch, thunk in one line); one DOM-free module (CommonJS + window.Redux) behind a browser counter+todo demo (DOM is a pure fn of getState) + a Node CLI todo app w/ undoable enhancer (--smoke), 9,600+ checks + a Playwright e2e
     vdom/                     # a Virtual DOM from scratch — h() hyperscript (flattens arrays, drops null/false children, lifts key), createElement, a changed()-driven patch that reuses same-type nodes, a positional child diff that removes from the end first (no index-shift bug) + a keyed diff that moves nodes on reorder via insertBefore, central prop/event/boolean/style handling (listeners add+remove, no double-bind), a createApp state→view→patch loop; the core never touches document — it talks to an injected DOM, so it ships an in-memory MiniDOM making the whole reconciler unit-testable headless, plus renderToString for SSR; ~4,000 checks (fuzz: random trees patched byte-identical to a fresh rebuild; keyed shuffle runs assert order + node reuse) behind a browser counter+keyed-todo demo w/ a live DOM-op counter + a Node CLI (SSR/reconcile/app-loop) + a Playwright e2e that checks the DOM, live state and node identity agree
     graphql-realtime/         # the AWS GraphQL entry, reimplemented with NO AWS and NO libraries: a real GraphQL engine (lexer, recursive-descent parser w/ queries/mutations/subscriptions, aliases, typed variables+defaults, fragments; executor w/ variable substitution, nested/async resolvers, selection-set projection; async PubSub bus) + the WebSocket wire protocol from scratch — not even crypto (pure-JS SHA-1+base64 for the Sec-WebSocket-Accept handshake, a streaming frame codec w/ FIN/opcodes/7-16-64-bit lengths/client-mask-reversal/chunk-reassembly) + a realtime server over Node http/net speaking graphql-transport-ws (subscriptions push on each publish) w/ a from-scratch client; a chat domain where postMessage publishes to messageAdded; 189 checks (SHA-1 cross-checked vs crypto, frame round-trips at every length boundary, a real server+client round-trip over TCP) behind a self-contained browser chat demo (live subscription feed + query console + bot) + a Node CLI (node cli.js net drives the real server) + a Playwright e2e where a browser's native WebSocket completes the handshake against the hand-written server
-  phase4-build-your-own-x/    # Source 4 (build-your-own-x) — Template Engine category, pure JS
+  phase4-build-your-own-x/    # Source 4 (build-your-own-x) — Template Engine, Regex Engine, …; pure JS
     template-engine/          # a logic-ful template engine that is parsed & interpreted, never eval-ed: a tokenizer, a Pratt expression parser (literals, member/index access, arithmetic, comparison, boolean logic, `in`, array literals, a `|` filter pipeline), a statement grammar ({{ }}/{{{ }}}, if/elif/else, for…else w/ a `loop` helper, set, {% include %} partials, comments, {%- -%} whitespace trim), autoescaping on by default + ~20 built-in filters, and an Environment for named templates/includes/shared filters; one DOM/IO-free core (CommonJS + window.Template) behind a browser playground (live editor + sandboxed preview) + a Node CLI (file/stdin/--set/partials) + 164 unit assertions + a Playwright e2e (12 checks driving the playground)
+    regex-engine/             # a regex engine built from scratch that never calls the host RegExp: tokenizer → recursive-descent parser → Thompson NFA compilation, run two ways — a linear-time Pike VM (set-of-states, capture groups via save slots, greedy/lazy by thread priority, the grep/RE2 approach) and a recursive backtracker (supports backreferences, demonstrates catastrophic (a+)+$ ReDoS); supports . ^ $ \b \d\w\s classes [a-z]/[^…] alternation groups (incl. non-capturing) * + ? {m,n} greedy+lazy backrefs, flags imsg; one DOM/IO-free core (CommonJS + window.RegexEngine) behind a browser playground (live match highlight, compiled-NFA view, slider-driven engine race, ✓-against-native-RegExp line) + a Node CLI (match/--all/--replace/--nfa/--race/--demo) + 145 unit assertions incl. a 6,000-pattern fuzz against the host RegExp + a Playwright e2e (13 checks)
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```
