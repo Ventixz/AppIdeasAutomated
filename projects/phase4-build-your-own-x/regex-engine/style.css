@@ -1,0 +1,212 @@
+:root {
+  --bg: #0f1220;
+  --panel: #1a1e33;
+  --panel-2: #141829;
+  --ink: #e7e9f3;
+  --muted: #9aa0c0;
+  --accent: #7c9cff;
+  --accent-2: #5ee0b0;
+  --warn: #ffd27b;
+  --err: #ff7b86;
+  --border: #2a3050;
+  --radius: 10px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: radial-gradient(1200px 600px at 70% -10%, #1b2140 0%, var(--bg) 55%);
+  color: var(--ink);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+header { padding: 28px 20px 8px; max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 1.6rem; margin: 0 0 6px; }
+h1 .sub { color: var(--muted); font-weight: 400; font-size: 1rem; }
+.tagline { color: var(--muted); margin: 0; max-width: 78ch; }
+.tagline code, .race-intro code, footer code, .slider-label code { font-family: var(--mono); color: var(--accent-2); }
+
+main { max-width: 1100px; margin: 0 auto; padding: 12px 20px 40px; }
+
+.panel, .panel-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.panel-wide { margin-top: 16px; }
+.col { display: flex; flex-direction: column; min-width: 0; }
+
+label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+label.mt { margin-top: 14px; }
+.dim { text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 0.78rem; }
+
+.pat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px 10px;
+}
+.pat-row .slash { color: var(--muted); font-family: var(--mono); font-size: 1.1rem; }
+#pattern {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 1rem;
+  padding: 8px 2px;
+  outline: none;
+  min-width: 0;
+}
+.flags {
+  width: 48px;
+  border: none;
+  background: transparent;
+  color: var(--accent-2);
+  font-family: var(--mono);
+  outline: none;
+}
+
+textarea {
+  width: 100%;
+  min-height: 120px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  color: var(--ink);
+  padding: 12px;
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  resize: vertical;
+  outline: none;
+}
+textarea:focus, #pattern:focus { }
+.pat-row:focus-within { border-color: var(--accent); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; align-items: center; }
+.check, .radio { font-size: 0.9rem; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; margin: 0; cursor: pointer; }
+.check input, .radio input { accent-color: var(--accent); }
+
+.presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.presets button {
+  font-size: 0.8rem;
+  background: var(--panel);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+  font-family: var(--mono);
+}
+.presets button:hover { border-color: var(--accent); }
+
+.verified { float: right; text-transform: none; letter-spacing: 0; font-size: 0.82rem; }
+.verified.good { color: var(--accent-2); }
+.verified.bad { color: var(--err); }
+
+.highlight {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  padding: 14px;
+  font-family: var(--mono);
+  font-size: 1rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 48px;
+}
+.highlight .m { border-radius: 4px; padding: 1px 0; }
+.highlight .m0 { background: rgba(94, 224, 176, 0.22); box-shadow: inset 0 -2px 0 var(--accent-2); }
+.highlight .m1 { background: rgba(124, 156, 255, 0.28); }
+.highlight .nomatch { color: var(--muted); }
+.highlight .ws { color: var(--muted); opacity: 0.5; }
+
+.groups { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.group-chip {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.group-chip .gi { color: var(--accent); }
+.group-chip .gv { color: var(--accent-2); }
+.group-chip .unset { color: var(--muted); font-style: italic; }
+
+.error { color: var(--err); font-family: var(--mono); font-size: 0.9rem; margin-top: 10px; min-height: 1.2em; }
+
+.program {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  padding: 12px;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  overflow: auto;
+  max-height: 340px;
+  margin: 0;
+  color: var(--ink);
+  white-space: pre;
+}
+.program .op { color: var(--accent); }
+.program .arg { color: var(--accent-2); }
+.program .idx { color: var(--muted); }
+
+.race-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  padding: 14px;
+}
+.race-intro { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+.race-intro code { color: var(--warn); }
+.slider-label { display: block; text-transform: none; letter-spacing: 0; color: var(--ink); margin: 8px 0 4px; font-size: 0.9rem; }
+#n-range { width: 100%; accent-color: var(--accent); }
+#race-btn {
+  margin-top: 12px;
+  background: var(--accent);
+  color: #0b0e1a;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+#race-btn:hover { background: #9ab2ff; }
+#race-btn:disabled { opacity: 0.6; cursor: wait; }
+.race-out { margin-top: 14px; display: grid; gap: 10px; }
+.race-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+}
+.race-card h4 { margin: 0 0 6px; font-size: 0.9rem; }
+.race-card .metric { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+.race-card.win { border-color: var(--accent-2); }
+.race-card.lose { border-color: var(--err); }
+.race-card .verdict-ok { color: var(--accent-2); font-weight: 600; }
+.race-card .verdict-bad { color: var(--err); font-weight: 600; }
+
+footer { margin-top: 28px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); padding-top: 14px; }
+footer a { color: var(--accent); }
+
+@media (max-width: 760px) {
+  .panel, .panel-split { grid-template-columns: 1fr; }
+}

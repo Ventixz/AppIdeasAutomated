@@ -496,5 +496,27 @@ and a Playwright e2e (12 checks) that drives the playground in a real browser.
 Lives in
 [`projects/phase4-build-your-own-x/template-engine`](./projects/phase4-build-your-own-x/template-engine/).
 
+### Regex Engine
+
+- [x] Regex Engine (from-scratch: Thompson NFA + Pike VM + backtracker) — 2026-12-16
+
+The canonical "Build your own Regex Engine" project, built to the routine's
+bar: a full pipeline — tokenizer → recursive-descent parser → **Thompson NFA**
+compilation — run by **two** engines over the same program. A **Pike VM**
+matches in guaranteed linear time (`program × input`) with capture groups and
+greedy/lazy priority, the way `grep` and RE2 do; a recursive **backtracking**
+engine supports backreferences but can blow up exponentially. The headline
+lesson is `(a+)+$`: a classic **ReDoS** where the backtracker (and the host
+`RegExp`) explores exponentially many paths while the Pike VM answers instantly
+— the suite proves the NFA stays under a few thousand state-steps where the
+backtracker exceeds a million. Verified by an **independent oracle**: a seeded
+fuzz drives **6,000 random patterns** against the browser's own `RegExp` and
+fails on any disagreement (match index, extent, captures), with a second fuzz
+cross-checking the two engines. Ships a DOM/IO-free core, a **145-assertion**
+test suite, a Node CLI (match / `--all` / `--replace` / `--nfa` / `--race` /
+`--demo`), a browser playground with a live NFA-program view and a slider-driven
+engine race, and a Playwright e2e (13 checks). Lives in
+[`projects/phase4-build-your-own-x/regex-engine`](./projects/phase4-build-your-own-x/regex-engine/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top.
