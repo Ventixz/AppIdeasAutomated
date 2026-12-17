@@ -496,5 +496,31 @@ and a Playwright e2e (12 checks) that drives the playground in a real browser.
 Lives in
 [`projects/phase4-build-your-own-x/template-engine`](./projects/phase4-build-your-own-x/template-engine/).
 
+### Regex Engine
+
+Unlocked 2026-12-17. Source: the **Regex Engine** category of build-your-own-x.
+
+- [x] Regex Engine (from-scratch NFA simulator, linear-time) — 2026-12-17
+
+Most "build your own regex" tutorials write a small **backtracking** matcher,
+which has the famous ReDoS failure mode (`(a+)+$` goes exponential). This routine
+built the category to its usual bar instead: a **true NFA engine** — a recursive
+-descent parser to an AST, **Thompson's construction** to a flat instruction
+program, and **Pike's VM** simulating every thread in lock-step so matching is
+**linear in the input length** while still reporting capture groups. It supports
+greedy/lazy quantifiers, `{m,n}` counts, alternation, capturing/non-capturing/
+named groups, character classes, `\d \w \s` shorthands, anchors and `\b`, escapes,
+and the `i`/`g`/`m`/`s` flags, with a `RegExp`-shaped `match`/`test`/`findAll`/
+`replace`/`split` surface (backreferences are deliberately omitted — they are not
+regular, and omitting them is what buys the linear-time guarantee). It ships a
+DOM/IO-free core (Node + browser), a **183-assertion** test suite that includes
+**differential tests against the host `RegExp`** and a ReDoS linear-time check, a
+grep-style Node CLI, a self-contained browser playground (live match highlighting
++ capture table), and a Playwright e2e (15 checks) driving the playground in a
+real browser. Lives in
+[`projects/phase4-build-your-own-x/regex-engine`](./projects/phase4-build-your-own-x/regex-engine/).
+
 The **next run** continues down build-your-own-x, picking the next
-buildable-to-bar category/entry from the top.
+buildable-to-bar category/entry from the top (candidates in the same vanilla,
+dependency-free, headless-verifiable spirit: a JSON parser, a small
+programming-language interpreter, a command-line-tool framework).

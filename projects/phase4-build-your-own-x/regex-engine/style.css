@@ -1,0 +1,179 @@
+:root {
+  --bg: #0f1221;
+  --panel: #191d33;
+  --panel-2: #222749;
+  --ink: #e7e9f3;
+  --muted: #9aa0c3;
+  --accent: #7c9cff;
+  --accent-2: #4be1b5;
+  --hl: #ffcf5c;
+  --hl-bg: rgba(255, 207, 92, 0.22);
+  --err: #ff7a85;
+  --border: #2d3358;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(1200px 600px at 80% -10%, #1b2145, var(--bg));
+  color: var(--ink);
+  line-height: 1.5;
+  padding-bottom: 3rem;
+}
+
+header {
+  padding: 2rem 1.25rem 1rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; }
+h1 .sub { color: var(--muted); font-weight: 400; font-size: 1rem; }
+.tagline { color: var(--muted); margin: 0.5rem 0 0; max-width: 70ch; }
+
+code { font-family: var(--mono); color: var(--accent-2); }
+
+main { max-width: 1000px; margin: 0 auto; padding: 0 1.25rem; }
+
+.controls { margin-top: 1rem; }
+
+.pattern-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.6rem 0.8rem;
+}
+.pattern-row .slash { color: var(--muted); font-family: var(--mono); font-size: 1.2rem; }
+#pattern {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  outline: none;
+}
+#flags {
+  width: 3.5rem;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--accent-2);
+  font-family: var(--mono);
+  padding: 0.2rem 0.4rem;
+  outline: none;
+}
+
+.flag-hints {
+  margin-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: center;
+}
+.flag-hints label { cursor: pointer; user-select: none; }
+
+.error {
+  min-height: 1.2em;
+  margin-top: 0.5rem;
+  color: var(--err);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+.panes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+@media (max-width: 720px) { .panes { grid-template-columns: 1fr; } }
+
+.pane label, .pane-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.4rem;
+}
+
+#subject, .highlight {
+  width: 100%;
+  min-height: 160px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.98rem;
+  padding: 0.8rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+#subject { resize: vertical; outline: none; }
+#subject:focus { border-color: var(--accent); }
+
+.highlight mark {
+  background: var(--hl-bg);
+  color: var(--hl);
+  border-radius: 3px;
+  padding: 0 1px;
+  box-shadow: inset 0 0 0 1px rgba(255, 207, 92, 0.4);
+}
+.highlight mark.alt { background: rgba(124, 156, 255, 0.22); color: var(--accent); box-shadow: inset 0 0 0 1px rgba(124, 156, 255, 0.4); }
+
+.count { text-transform: none; letter-spacing: 0; color: var(--accent-2); }
+
+.results { margin-top: 1.5rem; }
+.results h2, .examples h2 { font-size: 1rem; color: var(--muted); font-weight: 600; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; background: var(--panel-2); }
+tr:last-child td { border-bottom: none; }
+td .g { color: var(--accent-2); }
+td .empty { color: var(--muted); font-style: italic; }
+
+.examples { margin-top: 1.5rem; }
+.example-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.example-buttons button {
+  background: var(--panel-2);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.7rem;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.05s;
+}
+.example-buttons button:hover { border-color: var(--accent); }
+.example-buttons button:active { transform: translateY(1px); }
+
+footer {
+  max-width: 1000px;
+  margin: 2.5rem auto 0;
+  padding: 1rem 1.25rem 0;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.82rem;
+}

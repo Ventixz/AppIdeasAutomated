@@ -78,7 +78,8 @@ framework, or an external account that can't be verified headless here.
 
 | Category | Status |
 | --- | --- |
-| Template Engine | 🔨 **1 / …** — a from-scratch, safe-expression template engine (2026-12-15) |
+| Template Engine | ✅ **1 / 1** — a from-scratch, safe-expression template engine (2026-12-15) |
+| Regex Engine | 🔨 **1 / …** — a from-scratch NFA regex engine, linear-time, no backtracking (2026-12-17) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -2028,8 +2029,36 @@ self-contained browser **playground** (live editor + sandboxed preview), and a
 **Playwright e2e** (12 checks) that drives the playground in a real browser.
 Lives in
 [`projects/phase4-build-your-own-x/template-engine`](./projects/phase4-build-your-own-x/template-engine/).
+
+**2026-12-17 — Regex Engine (Day 183).** The next buildable-to-bar category of
+build-your-own-x is **Regex Engine**. Most tutorials in it write a small
+*backtracking* matcher — simple, but with the famous ReDoS failure mode where a
+pattern like `(a+)+$` goes *exponential* on a non-matching string. This routine
+built the category's substance to its usual bar instead: a **true NFA engine**,
+the kind `grep` and RE2 use. A recursive-descent **parser** turns the pattern
+into an AST; **Thompson's construction** compiles that to a flat instruction
+program (`char`/`any`/`class`/`save`/`split`/`jmp`/`assert`/`match`); and
+**Pike's VM** simulates every thread in lock-step, each carrying its capture
+slots — so matching is **linear in the input length and never backtracks**, while
+still reporting submatches. The only nondeterminism is `split`, and the *order*
+it enqueues its two targets is what makes a quantifier greedy or lazy and makes
+`a|ab` prefer `a` — no separate backtracking logic. It supports greedy/lazy
+quantifiers, `{m,n}` counts, alternation, capturing / non-capturing / named
+groups, character classes, `\d \w \s` shorthands, anchors and `\b`, escapes, and
+the `i`/`g`/`m`/`s` flags, behind a `RegExp`-shaped `match`/`test`/`findAll`/
+`replace`/`split` surface. Backreferences are deliberately omitted — they are not
+regular, and omitting them is exactly what buys the linear-time guarantee; the
+parser rejects them with a clear message. It ships a DOM/IO-free core (Node +
+browser), a **183-assertion** test suite that includes **differential tests
+against the host `RegExp`** and an explicit ReDoS linear-time check, a grep-style
+Node CLI, a self-contained browser **playground** (live match highlighting +
+capture-group table), and a **Playwright e2e** (15 checks) driving the playground
+in a real browser. Lives in
+[`projects/phase4-build-your-own-x/regex-engine`](./projects/phase4-build-your-own-x/regex-engine/).
 The next run continues down build-your-own-x from the next buildable-to-bar
-category.
+category (candidates in the same vanilla, dependency-free, headless-verifiable
+spirit: a JSON parser, a small programming-language interpreter, a command-line
+-tool framework).
 
 ## Projects built so far
 
@@ -2217,6 +2246,7 @@ category.
 | 180 | [Virtual DOM (from scratch)](./projects/phase3-miscellaneous/vdom/) | Miscellaneous · Source 3 | 2026-12-12 |
 | 181 | [Realtime GraphQL API + WebSockets (from scratch, no AWS)](./projects/phase3-miscellaneous/graphql-realtime/) | Miscellaneous · Source 3 | 2026-12-14 |
 | 182 | [Template Engine (from scratch, safe expression language)](./projects/phase4-build-your-own-x/template-engine/) | Template Engine · Source 4 | 2026-12-15 |
+| 183 | [Regex Engine (from scratch, NFA + Pike VM, linear-time)](./projects/phase4-build-your-own-x/regex-engine/) | Regex Engine · Source 4 | 2026-12-17 |
 
 ## Repository layout
 
@@ -2332,7 +2362,8 @@ projects/
     redux/                    # Redux from scratch — the full public API (createStore/combineReducers/applyMiddleware/compose/bindActionCreators) with the invariants a gist skips: reducer-time guards (getState/subscribe/dispatch throw while reducing; isDispatching resets in finally), copy-on-write listeners (unsubscribe mid-notification can't skip/crash), combineReducers that keeps state identity when unchanged + rejects undefined slices, applyMiddleware as a dispatch-rewriting enhancer (late-bound dispatch, thunk in one line); one DOM-free module (CommonJS + window.Redux) behind a browser counter+todo demo (DOM is a pure fn of getState) + a Node CLI todo app w/ undoable enhancer (--smoke), 9,600+ checks + a Playwright e2e
     vdom/                     # a Virtual DOM from scratch — h() hyperscript (flattens arrays, drops null/false children, lifts key), createElement, a changed()-driven patch that reuses same-type nodes, a positional child diff that removes from the end first (no index-shift bug) + a keyed diff that moves nodes on reorder via insertBefore, central prop/event/boolean/style handling (listeners add+remove, no double-bind), a createApp state→view→patch loop; the core never touches document — it talks to an injected DOM, so it ships an in-memory MiniDOM making the whole reconciler unit-testable headless, plus renderToString for SSR; ~4,000 checks (fuzz: random trees patched byte-identical to a fresh rebuild; keyed shuffle runs assert order + node reuse) behind a browser counter+keyed-todo demo w/ a live DOM-op counter + a Node CLI (SSR/reconcile/app-loop) + a Playwright e2e that checks the DOM, live state and node identity agree
     graphql-realtime/         # the AWS GraphQL entry, reimplemented with NO AWS and NO libraries: a real GraphQL engine (lexer, recursive-descent parser w/ queries/mutations/subscriptions, aliases, typed variables+defaults, fragments; executor w/ variable substitution, nested/async resolvers, selection-set projection; async PubSub bus) + the WebSocket wire protocol from scratch — not even crypto (pure-JS SHA-1+base64 for the Sec-WebSocket-Accept handshake, a streaming frame codec w/ FIN/opcodes/7-16-64-bit lengths/client-mask-reversal/chunk-reassembly) + a realtime server over Node http/net speaking graphql-transport-ws (subscriptions push on each publish) w/ a from-scratch client; a chat domain where postMessage publishes to messageAdded; 189 checks (SHA-1 cross-checked vs crypto, frame round-trips at every length boundary, a real server+client round-trip over TCP) behind a self-contained browser chat demo (live subscription feed + query console + bot) + a Node CLI (node cli.js net drives the real server) + a Playwright e2e where a browser's native WebSocket completes the handshake against the hand-written server
-  phase4-build-your-own-x/    # Source 4 (build-your-own-x) — Template Engine category, pure JS
+  phase4-build-your-own-x/    # Source 4 (build-your-own-x) — pure-JS, verifiable-in-run categories
+    regex-engine/             # a from-scratch regular-expression engine that is a REAL NFA simulator, not a RegExp wrapper and not a backtracker: a recursive-descent parser → AST, Thompson's construction → a flat instruction program (char/any/class/save/split/jmp/assert/match), and Pike's VM simulating every thread in lock-step with its capture slots, so matching is LINEAR in input length and `(a+)+$` can't blow up (the famous ReDoS pattern that hangs backtracking engines runs in <1ms here — asserted); split-ORDER alone encodes greedy/lazy + leftmost-first, no backtracking logic; supports greedy/lazy quantifiers, {m,n}, alternation, capturing/non-capturing/named groups, [classes], \d \w \s, ^ $ \b anchors, escapes, i/g/m/s flags, behind a RegExp-shaped match/test/findAll/replace/split (backreferences deliberately omitted — not regular — which is what buys the linear-time guarantee); one DOM/IO-free core (CommonJS + window.RegexEngine) behind a browser playground (live match highlighting + capture-group table) + a grep-style Node CLI + 183 unit assertions incl. DIFFERENTIAL tests vs the host RegExp + a Playwright e2e (15 checks driving the playground)
     template-engine/          # a logic-ful template engine that is parsed & interpreted, never eval-ed: a tokenizer, a Pratt expression parser (literals, member/index access, arithmetic, comparison, boolean logic, `in`, array literals, a `|` filter pipeline), a statement grammar ({{ }}/{{{ }}}, if/elif/else, for…else w/ a `loop` helper, set, {% include %} partials, comments, {%- -%} whitespace trim), autoescaping on by default + ~20 built-in filters, and an Environment for named templates/includes/shared filters; one DOM/IO-free core (CommonJS + window.Template) behind a browser playground (live editor + sandboxed preview) + a Node CLI (file/stdin/--set/partials) + 164 unit assertions + a Playwright e2e (12 checks driving the playground)
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
