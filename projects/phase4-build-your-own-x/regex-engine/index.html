@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Regex Engine Playground</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Regex Engine <span class="sub">— a true NFA engine, built from scratch</span></h1>
+    <p class="tagline">
+      Parser → Thompson construction → Pike's VM. No <code>new RegExp</code>, no
+      backtracking, no dependencies — just <code>regex-core.js</code>. Linear time,
+      even on patterns that hang other engines.
+    </p>
+  </header>
+
+  <main>
+    <section class="controls">
+      <div class="pattern-row">
+        <span class="slash">/</span>
+        <input id="pattern" type="text" spellcheck="false" value="(\w+)@(\w+\.\w+)" aria-label="pattern" />
+        <span class="slash">/</span>
+        <input id="flags" type="text" spellcheck="false" value="g" maxlength="4" aria-label="flags" />
+      </div>
+      <div class="flag-hints">
+        flags: <label><input type="checkbox" data-flag="g" checked /> g global</label>
+        <label><input type="checkbox" data-flag="i" /> i ignore-case</label>
+        <label><input type="checkbox" data-flag="m" /> m multiline</label>
+        <label><input type="checkbox" data-flag="s" /> s dotall</label>
+      </div>
+      <div id="error" class="error" role="alert"></div>
+    </section>
+
+    <section class="panes">
+      <div class="pane">
+        <label for="subject">Test string</label>
+        <textarea id="subject" spellcheck="false">Contact me@example.com or sales@shop.io today.
+No match on this.line (no TLD word after dot? yes: line)</textarea>
+      </div>
+      <div class="pane">
+        <div class="pane-head">
+          <span>Matches</span>
+          <span id="count" class="count">0 matches</span>
+        </div>
+        <pre id="highlight" class="highlight" aria-live="polite"></pre>
+      </div>
+    </section>
+
+    <section class="results">
+      <h2>Capture groups</h2>
+      <table id="groups">
+        <thead><tr><th>#</th><th>match</th><th>index</th><th>groups</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="examples">
+      <h2>Examples</h2>
+      <div class="example-buttons"></div>
+    </section>
+  </main>
+
+  <footer>
+    Built automatically by the <strong>AppIdeasAutomated</strong> Claude Code routine —
+    Source 4 (build-your-own-x), Regex Engine.
+  </footer>
+
+  <script src="regex-core.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
