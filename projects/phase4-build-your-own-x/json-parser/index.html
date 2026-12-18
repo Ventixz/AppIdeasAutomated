@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JSON Engine Playground</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>JSON Engine <span class="sub">— a parser &amp; serializer, built from scratch</span></h1>
+    <p class="tagline">
+      Lexer → recursive-descent parser → JS value, and back out through a
+      hand-written serializer. No <code>JSON.parse</code>, no
+      <code>JSON.stringify</code>, no <code>eval</code>, no dependencies — just
+      <code>json-core.js</code>. Parse errors even point at the exact line and
+      column.
+    </p>
+  </header>
+
+  <main>
+    <section class="controls">
+      <div class="toolbar">
+        <button id="btn-format" class="primary">Format</button>
+        <button id="btn-minify">Minify</button>
+        <label class="sort-toggle"><input type="checkbox" id="sort" /> sort keys</label>
+        <span class="indent-ctl">indent
+          <select id="indent" aria-label="indent">
+            <option value="2" selected>2</option>
+            <option value="4">4</option>
+            <option value="tab">tab</option>
+          </select>
+        </span>
+      </div>
+      <div class="example-buttons" id="examples"></div>
+    </section>
+
+    <section class="panes">
+      <div class="pane">
+        <label for="input">Input JSON</label>
+        <textarea id="input" spellcheck="false">{
+  "name": "Ada Lovelace",
+  "born": 1815,
+  "languages": ["Pascal", "Ada"],
+  "notable": true,
+  "nickname": null,
+  "unicode": "caf\u00e9 \u2603 \uD83D\uDE00"
+}</textarea>
+      </div>
+      <div class="pane">
+        <label for="output">Output</label>
+        <pre id="output" class="output" aria-live="polite"></pre>
+      </div>
+    </section>
+
+    <div id="status" class="status" role="status"></div>
+    <div id="error" class="error" role="alert"></div>
+
+    <section class="pointer-row">
+      <label for="pointer">JSON Pointer (RFC 6901)</label>
+      <div class="pointer-input">
+        <input id="pointer" type="text" spellcheck="false" value="/languages/1"
+               aria-label="json pointer" placeholder="/path/to/0/value" />
+        <button id="btn-get">Resolve</button>
+      </div>
+      <pre id="pointer-result" class="pointer-result" aria-live="polite"></pre>
+    </section>
+
+    <footer>
+      <p>
+        Parser: a lexer emitting positioned tokens, then recursive descent over
+        the RFC 8259 grammar. Serializer: <code>toJSON()</code> hooks, the
+        function / allowlist replacer, numeric or string indentation, cycle
+        detection, and a canonical <em>sort keys</em> mode. Everything the host
+        <code>JSON</code> object does, reimplemented by hand.
+      </p>
+    </footer>
+  </main>
+
+  <script src="json-core.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -520,7 +520,36 @@ grep-style Node CLI, a self-contained browser playground (live match highlightin
 real browser. Lives in
 [`projects/phase4-build-your-own-x/regex-engine`](./projects/phase4-build-your-own-x/regex-engine/).
 
+### JSON Parser
+
+Unlocked 2026-12-18. Source: the **JSON Parser** category of build-your-own-x.
+
+- [x] JSON Parser (from-scratch lexer + recursive descent + serializer) — 2026-12-18
+
+The exercise is to reimplement what the host `JSON` object does **by hand** —
+`json-core.js` never calls `JSON.parse` / `JSON.stringify` / `eval` /
+`new Function`. A **lexer** emits positioned tokens (strings with every escape
+and `\uXXXX` surrogate pairs, the full RFC 8259 number grammar, the three
+keywords); a **recursive-descent parser** (`parseValue`/`parseObject`/
+`parseArray`, one function per grammar production) builds ordinary JS values and
+strictly rejects everything JSON forbids (trailing commas, leading zeros, `.5`,
+unquoted keys, single quotes, `NaN`/`Infinity`, comments, raw control chars,
+trailing garbage), with the standard `reviver` supported. The **serializer**
+reimplements ECMA-262's `SerializeJSONProperty`: `toJSON()` hooks, the
+function/allowlist `replacer`, numeric-or-string indentation, the
+undefined→gap-vs-null rule, non-finite→`null`, **cycle detection**, and a
+`sortKeys` canonical mode. Parse errors are **precise** (1-based line/column +
+caret), unlike the host's terse message, and a bonus **RFC 6901 JSON Pointer**
+resolver addresses deep into a parsed document. It ships a DOM/IO-free core
+(Node + browser), a **170-assertion** test suite whose differential block checks
+every parse/stringify against the host `JSON` as an oracle — including a
+**300-case fuzz** requiring byte-for-byte agreement — a `jq`-lite Node CLI, a
+self-contained browser playground, and a **Playwright e2e** (18 checks) driving
+the playground in a real browser. Lives in
+[`projects/phase4-build-your-own-x/json-parser`](./projects/phase4-build-your-own-x/json-parser/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
-dependency-free, headless-verifiable spirit: a JSON parser, a small
-programming-language interpreter, a command-line-tool framework).
+dependency-free, headless-verifiable spirit: a small programming-language
+interpreter, a command-line-tool framework, a from-scratch date/time or URL
+parser).

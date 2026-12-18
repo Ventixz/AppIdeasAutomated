@@ -1,0 +1,144 @@
+:root {
+  --bg: #0f1221;
+  --panel: #191d33;
+  --panel-2: #222749;
+  --ink: #e7e9f3;
+  --muted: #9aa0c3;
+  --accent: #7c9cff;
+  --accent-2: #4be1b5;
+  --hl: #ffcf5c;
+  --err: #ff7a85;
+  --ok: #4be1b5;
+  --border: #2d3358;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(1200px 600px at 80% -10%, #1b2145, var(--bg));
+  color: var(--ink);
+  line-height: 1.5;
+  padding-bottom: 3rem;
+}
+
+header { padding: 2rem 1.25rem 1rem; max-width: 1000px; margin: 0 auto; }
+h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; }
+h1 .sub { color: var(--muted); font-weight: 400; font-size: 1rem; }
+.tagline { color: var(--muted); margin: 0.5rem 0 0; max-width: 72ch; }
+
+code { font-family: var(--mono); color: var(--accent-2); }
+
+main { max-width: 1000px; margin: 0 auto; padding: 0 1.25rem; }
+
+.controls { margin-top: 1rem; }
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.6rem 0.8rem;
+}
+
+button {
+  background: var(--panel-2);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: #0f1221; border-color: var(--accent); font-weight: 600; }
+button.primary:hover { filter: brightness(1.08); }
+
+.sort-toggle, .indent-ctl { color: var(--muted); font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.35rem; }
+.indent-ctl { margin-left: auto; }
+select {
+  background: var(--panel-2);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.2rem 0.4rem;
+  font-family: var(--mono);
+}
+
+.example-buttons { margin-top: 0.7rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.example-buttons button { font-size: 0.82rem; padding: 0.3rem 0.65rem; background: transparent; color: var(--muted); }
+.example-buttons button:hover { color: var(--ink); border-color: var(--accent-2); }
+
+.panes {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+@media (max-width: 760px) { .panes { grid-template-columns: 1fr; } }
+
+.pane label {
+  display: block;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 0.35rem;
+}
+
+textarea, .output {
+  width: 100%;
+  min-height: 300px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  padding: 0.8rem;
+  outline: none;
+  resize: vertical;
+}
+textarea:focus { border-color: var(--accent); }
+.output { margin: 0; overflow: auto; white-space: pre; }
+.output.is-error { color: var(--err); }
+
+.status { margin-top: 0.9rem; min-height: 1.4rem; color: var(--ok); font-family: var(--mono); font-size: 0.9rem; }
+.error { color: var(--err); font-family: var(--mono); font-size: 0.9rem; white-space: pre; margin-top: 0.3rem; }
+
+.pointer-row { margin-top: 1.5rem; }
+.pointer-row > label { display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.35rem; }
+.pointer-input { display: flex; gap: 0.5rem; }
+#pointer {
+  flex: 1;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--ink);
+  font-family: var(--mono);
+  padding: 0.5rem 0.7rem;
+  outline: none;
+}
+#pointer:focus { border-color: var(--accent); }
+.pointer-result {
+  margin: 0.5rem 0 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  color: var(--accent-2);
+  white-space: pre-wrap;
+  min-height: 1.4rem;
+}
+.pointer-result.is-error { color: var(--err); }
+
+footer { margin-top: 2.5rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+footer code { color: var(--accent-2); }

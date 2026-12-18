@@ -79,7 +79,8 @@ framework, or an external account that can't be verified headless here.
 | Category | Status |
 | --- | --- |
 | Template Engine | ✅ **1 / 1** — a from-scratch, safe-expression template engine (2026-12-15) |
-| Regex Engine | 🔨 **1 / …** — a from-scratch NFA regex engine, linear-time, no backtracking (2026-12-17) |
+| Regex Engine | ✅ **1 / 1** — a from-scratch NFA regex engine, linear-time, no backtracking (2026-12-17) |
+| JSON Parser | 🔨 **1 / …** — a from-scratch JSON parser & serializer, precise errors, RFC 6901 pointers (2026-12-18) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -2055,10 +2056,37 @@ Node CLI, a self-contained browser **playground** (live match highlighting +
 capture-group table), and a **Playwright e2e** (15 checks) driving the playground
 in a real browser. Lives in
 [`projects/phase4-build-your-own-x/regex-engine`](./projects/phase4-build-your-own-x/regex-engine/).
+
+**2026-12-18 — JSON Parser (Day 184).** The next buildable-to-bar category of
+build-your-own-x is **JSON Parser**. The whole exercise is to reimplement what
+the host `JSON` object does *by hand*: `json-core.js` never calls `JSON.parse`
+or `JSON.stringify` (nor `eval` / `new Function`). A **lexer** turns the raw
+characters into positioned tokens (`{ } [ ] : ,`, strings with every escape and
+`\uXXXX` including surrogate pairs, the full RFC 8259 number grammar, and the
+three keywords); a **recursive-descent parser** walks the value grammar —
+`parseValue` / `parseObject` / `parseArray` mirroring the three productions
+one-to-one — into ordinary JS values. It strictly rejects everything JSON
+forbids (trailing commas, leading zeros, `.5`, unquoted keys, single quotes,
+`NaN`/`Infinity`, comments, raw control characters, trailing garbage) and
+supports the standard `reviver`. The **serializer** reimplements ECMA-262's
+`SerializeJSONProperty` algorithm: `toJSON()` hooks, the function / allowlist
+`replacer`, numeric-or-string indentation, the undefined→gap-vs-null rule,
+non-finite→`null`, **cycle detection**, and a `sortKeys` canonical mode. One
+deliberate improvement on the host: parse errors are **precise**, reporting the
+1-based line and column with a caret instead of a terse "Unexpected token".
+A bonus **RFC 6901 JSON Pointer** resolver (`/users/0/name`, with `~1`/`~0`
+decoding) addresses deep into a parsed document. It ships a DOM/IO-free core
+(Node + browser), a **170-assertion** test suite whose differential block checks
+every parse/stringify against the host `JSON` as an oracle — including a
+**300-case fuzz test** requiring byte-for-byte agreement — a `jq`-lite Node CLI
+(format / minify / sort / validate / pointer-query), a self-contained browser
+**playground** (live formatting, error caret, pointer resolver), and a
+**Playwright e2e** (18 checks) driving the playground in a real browser. Lives in
+[`projects/phase4-build-your-own-x/json-parser`](./projects/phase4-build-your-own-x/json-parser/).
 The next run continues down build-your-own-x from the next buildable-to-bar
 category (candidates in the same vanilla, dependency-free, headless-verifiable
-spirit: a JSON parser, a small programming-language interpreter, a command-line
--tool framework).
+spirit: a small programming-language interpreter, a command-line-tool framework,
+a from-scratch date/time or URL parser).
 
 ## Projects built so far
 
@@ -2247,6 +2275,7 @@ spirit: a JSON parser, a small programming-language interpreter, a command-line
 | 181 | [Realtime GraphQL API + WebSockets (from scratch, no AWS)](./projects/phase3-miscellaneous/graphql-realtime/) | Miscellaneous · Source 3 | 2026-12-14 |
 | 182 | [Template Engine (from scratch, safe expression language)](./projects/phase4-build-your-own-x/template-engine/) | Template Engine · Source 4 | 2026-12-15 |
 | 183 | [Regex Engine (from scratch, NFA + Pike VM, linear-time)](./projects/phase4-build-your-own-x/regex-engine/) | Regex Engine · Source 4 | 2026-12-17 |
+| 184 | [JSON Parser (from scratch, lexer + recursive descent + serializer)](./projects/phase4-build-your-own-x/json-parser/) | JSON Parser · Source 4 | 2026-12-18 |
 
 ## Repository layout
 
@@ -2365,6 +2394,7 @@ projects/
   phase4-build-your-own-x/    # Source 4 (build-your-own-x) — pure-JS, verifiable-in-run categories
     regex-engine/             # a from-scratch regular-expression engine that is a REAL NFA simulator, not a RegExp wrapper and not a backtracker: a recursive-descent parser → AST, Thompson's construction → a flat instruction program (char/any/class/save/split/jmp/assert/match), and Pike's VM simulating every thread in lock-step with its capture slots, so matching is LINEAR in input length and `(a+)+$` can't blow up (the famous ReDoS pattern that hangs backtracking engines runs in <1ms here — asserted); split-ORDER alone encodes greedy/lazy + leftmost-first, no backtracking logic; supports greedy/lazy quantifiers, {m,n}, alternation, capturing/non-capturing/named groups, [classes], \d \w \s, ^ $ \b anchors, escapes, i/g/m/s flags, behind a RegExp-shaped match/test/findAll/replace/split (backreferences deliberately omitted — not regular — which is what buys the linear-time guarantee); one DOM/IO-free core (CommonJS + window.RegexEngine) behind a browser playground (live match highlighting + capture-group table) + a grep-style Node CLI + 183 unit assertions incl. DIFFERENTIAL tests vs the host RegExp + a Playwright e2e (15 checks driving the playground)
     template-engine/          # a logic-ful template engine that is parsed & interpreted, never eval-ed: a tokenizer, a Pratt expression parser (literals, member/index access, arithmetic, comparison, boolean logic, `in`, array literals, a `|` filter pipeline), a statement grammar ({{ }}/{{{ }}}, if/elif/else, for…else w/ a `loop` helper, set, {% include %} partials, comments, {%- -%} whitespace trim), autoescaping on by default + ~20 built-in filters, and an Environment for named templates/includes/shared filters; one DOM/IO-free core (CommonJS + window.Template) behind a browser playground (live editor + sandboxed preview) + a Node CLI (file/stdin/--set/partials) + 164 unit assertions + a Playwright e2e (12 checks driving the playground)
+    json-parser/              # a from-scratch JSON parser & serializer that NEVER calls JSON.parse/JSON.stringify/eval: a lexer emitting positioned tokens (strings w/ all escapes + \uXXXX surrogate pairs, the full RFC 8259 number grammar, true/false/null), a recursive-descent parser (parseValue/parseObject/parseArray mirroring the grammar) into JS values, strict rejection of trailing commas/leading zeros/.5/unquoted keys/single quotes/NaN/comments/raw control chars/trailing garbage, and the standard reviver; a serializer reimplementing ECMA-262 SerializeJSONProperty (toJSON hooks, function/allowlist replacer, numeric-or-string indent, undefined→gap-vs-null, non-finite→null, cycle detection, a sortKeys canonical mode); PRECISE parse errors (1-based line/column + caret) and an RFC 6901 JSON Pointer resolver; one DOM/IO-free core (CommonJS + window.JSONEngine) behind a browser playground (live format/minify/sort, error caret, pointer resolver) + a jq-lite Node CLI + 170 unit assertions incl. DIFFERENTIAL tests vs the host JSON and a 300-case fuzz requiring byte-for-byte agreement + a Playwright e2e (18 checks driving the playground)
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```
