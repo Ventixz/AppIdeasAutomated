@@ -80,7 +80,8 @@ framework, or an external account that can't be verified headless here.
 | --- | --- |
 | Template Engine | ✅ **1 / 1** — a from-scratch, safe-expression template engine (2026-12-15) |
 | Regex Engine | ✅ **1 / 1** — a from-scratch NFA regex engine, linear-time, no backtracking (2026-12-17) |
-| JSON Parser | 🔨 **1 / …** — a from-scratch JSON parser & serializer, precise errors, RFC 6901 pointers (2026-12-18) |
+| JSON Parser | ✅ **1 / 1** — a from-scratch JSON parser & serializer, precise errors, RFC 6901 pointers (2026-12-18) |
+| Programming Language | 🔨 **1 / …** — **Mica**, a small language: lexer + Pratt parser + tree-walking interpreter, real closures, no `eval` (2026-12-19) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -2083,10 +2084,36 @@ every parse/stringify against the host `JSON` as an oracle — including a
 **playground** (live formatting, error caret, pointer resolver), and a
 **Playwright e2e** (18 checks) driving the playground in a real browser. Lives in
 [`projects/phase4-build-your-own-x/json-parser`](./projects/phase4-build-your-own-x/json-parser/).
+
+**2026-12-19 — Programming Language (Day 185).** The next buildable-to-bar
+category of build-your-own-x is **Build your own Programming Language /
+Interpreter**. Most tutorials there stop at an arithmetic calculator; this
+routine built **Mica** instead — a small but real dynamically-typed language
+with a hand-written **lexer**, a **Pratt (precedence-climbing) parser**, and a
+**tree-walking interpreter** that has genuine **lexical closures**, all with
+**no `eval`, no `new Function`, and no dependencies**. The language has numbers,
+strings, bools, `nil`, arrays and first-class functions; `let` and assignment
+(incl. `+= -= *= /=`); `if/else`, `while`, C-style `for`, `break`/`continue`,
+`return`; short-circuiting `&&`/`||` that return operands; deep array equality;
+negative indexing and index assignment; recursion with call-site arity checks;
+and a builtin library (`print len push pop str num type floor ceil round abs
+sqrt min max upper lower split join slice range clock`). Closures keep private
+mutable state — two counters are provably independent in the tests — and
+`return`/`break`/`continue` are modeled as thrown signals so the expression
+evaluator stays clean. A **step-limit guard** stops runaway loops, and every
+stage emits **precise, caret-annotated errors** (line + column via
+`MicaError.format`). It ships a DOM/IO-free core (CommonJS + `window.Mica`), a
+**128-assertion** test suite (lexer, parser, interpreter, scope, closures,
+errors, and whole programs — FizzBuzz, a map/filter/reduce written *in Mica*, a
+memoized fib), a CLI that runs files / `-e` one-liners / a `--demo` / `--tokens`
+and `--ast` dumps / an interactive REPL, a self-contained browser playground
+with runnable examples, and a **Playwright e2e** (25 checks) driving the
+playground in a real browser. Lives in
+[`projects/phase4-build-your-own-x/mini-lang`](./projects/phase4-build-your-own-x/mini-lang/).
 The next run continues down build-your-own-x from the next buildable-to-bar
 category (candidates in the same vanilla, dependency-free, headless-verifiable
-spirit: a small programming-language interpreter, a command-line-tool framework,
-a from-scratch date/time or URL parser).
+spirit: a command-line-tool / arg-parsing framework, a from-scratch date/time or
+URL parser, or a small Lisp/Scheme interpreter).
 
 ## Projects built so far
 
@@ -2276,6 +2303,7 @@ a from-scratch date/time or URL parser).
 | 182 | [Template Engine (from scratch, safe expression language)](./projects/phase4-build-your-own-x/template-engine/) | Template Engine · Source 4 | 2026-12-15 |
 | 183 | [Regex Engine (from scratch, NFA + Pike VM, linear-time)](./projects/phase4-build-your-own-x/regex-engine/) | Regex Engine · Source 4 | 2026-12-17 |
 | 184 | [JSON Parser (from scratch, lexer + recursive descent + serializer)](./projects/phase4-build-your-own-x/json-parser/) | JSON Parser · Source 4 | 2026-12-18 |
+| 185 | [Mica — a tiny language (lexer + Pratt parser + tree-walking interpreter)](./projects/phase4-build-your-own-x/mini-lang/) | Programming Language · Source 4 | 2026-12-19 |
 
 ## Repository layout
 
@@ -2395,6 +2423,7 @@ projects/
     regex-engine/             # a from-scratch regular-expression engine that is a REAL NFA simulator, not a RegExp wrapper and not a backtracker: a recursive-descent parser → AST, Thompson's construction → a flat instruction program (char/any/class/save/split/jmp/assert/match), and Pike's VM simulating every thread in lock-step with its capture slots, so matching is LINEAR in input length and `(a+)+$` can't blow up (the famous ReDoS pattern that hangs backtracking engines runs in <1ms here — asserted); split-ORDER alone encodes greedy/lazy + leftmost-first, no backtracking logic; supports greedy/lazy quantifiers, {m,n}, alternation, capturing/non-capturing/named groups, [classes], \d \w \s, ^ $ \b anchors, escapes, i/g/m/s flags, behind a RegExp-shaped match/test/findAll/replace/split (backreferences deliberately omitted — not regular — which is what buys the linear-time guarantee); one DOM/IO-free core (CommonJS + window.RegexEngine) behind a browser playground (live match highlighting + capture-group table) + a grep-style Node CLI + 183 unit assertions incl. DIFFERENTIAL tests vs the host RegExp + a Playwright e2e (15 checks driving the playground)
     template-engine/          # a logic-ful template engine that is parsed & interpreted, never eval-ed: a tokenizer, a Pratt expression parser (literals, member/index access, arithmetic, comparison, boolean logic, `in`, array literals, a `|` filter pipeline), a statement grammar ({{ }}/{{{ }}}, if/elif/else, for…else w/ a `loop` helper, set, {% include %} partials, comments, {%- -%} whitespace trim), autoescaping on by default + ~20 built-in filters, and an Environment for named templates/includes/shared filters; one DOM/IO-free core (CommonJS + window.Template) behind a browser playground (live editor + sandboxed preview) + a Node CLI (file/stdin/--set/partials) + 164 unit assertions + a Playwright e2e (12 checks driving the playground)
     json-parser/              # a from-scratch JSON parser & serializer that NEVER calls JSON.parse/JSON.stringify/eval: a lexer emitting positioned tokens (strings w/ all escapes + \uXXXX surrogate pairs, the full RFC 8259 number grammar, true/false/null), a recursive-descent parser (parseValue/parseObject/parseArray mirroring the grammar) into JS values, strict rejection of trailing commas/leading zeros/.5/unquoted keys/single quotes/NaN/comments/raw control chars/trailing garbage, and the standard reviver; a serializer reimplementing ECMA-262 SerializeJSONProperty (toJSON hooks, function/allowlist replacer, numeric-or-string indent, undefined→gap-vs-null, non-finite→null, cycle detection, a sortKeys canonical mode); PRECISE parse errors (1-based line/column + caret) and an RFC 6901 JSON Pointer resolver; one DOM/IO-free core (CommonJS + window.JSONEngine) behind a browser playground (live format/minify/sort, error caret, pointer resolver) + a jq-lite Node CLI + 170 unit assertions incl. DIFFERENTIAL tests vs the host JSON and a 300-case fuzz requiring byte-for-byte agreement + a Playwright e2e (18 checks driving the playground)
+    mini-lang/                # Mica — a small dynamically-typed programming LANGUAGE from scratch, NO eval/new Function/deps: a hand-written lexer (positioned tokens, # // /* */ comments, string escapes incl \u), a PRATT precedence-climbing parser (statements by recursive descent, expressions by binding power — one line of precedence table, not one rule per level) → a tagged-object AST, and a TREE-WALKING interpreter over a parent-linked Environment chain so functions are real lexical CLOSURES (a makeCounter() keeps private mutable state; two counters are provably independent — asserted); numbers/strings/bools/nil/arrays/first-class fns, let + assignment (= and += -= *= /=), if/else + while + C-style for + break/continue + return, short-circuiting &&/|| that return operands, deep array ==, negative indexing + index assignment, recursion w/ call-site arity checks; return/break/continue are thrown SIGNALS caught in the evaluator (keeps expression eval clean), a step-limit guard stops while(true){}, and every stage emits a caret-annotated MicaError (line+column); builtins print/len/push/pop/str/num/type/floor/ceil/round/abs/sqrt/min/max/upper/lower/split/join/slice/range/clock; one DOM/IO-free core (CommonJS + window.Mica) behind a browser playground (editor + runnable examples + error caret) + a Node CLI (file / -e / --demo / --tokens / --ast / REPL) + 128 unit assertions (incl. whole programs: FizzBuzz, a map/filter/reduce written IN Mica, a memoized fib) + a Playwright e2e (25 checks driving the playground)
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```

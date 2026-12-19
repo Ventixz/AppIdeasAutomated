@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mica — a tiny language</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Mica <span class="sub">a tiny language, built from scratch</span></h1>
+    <p class="tagline">
+      Lexer → Pratt parser → tree-walking interpreter, in one dependency-free
+      JavaScript file. Closures, recursion, arrays, control flow — no
+      <code>eval</code>, no libraries.
+    </p>
+  </header>
+
+  <main>
+    <section class="editor-pane">
+      <div class="bar">
+        <span class="label">program.mica</span>
+        <div class="examples">
+          <span class="examples-label">examples:</span>
+          <div class="example-buttons">
+            <button data-ex="closure">closure counter</button>
+            <button data-ex="fib">fibonacci</button>
+            <button data-ex="fizzbuzz">fizzbuzz</button>
+            <button data-ex="hof">map / filter</button>
+            <button data-ex="error">a syntax error</button>
+          </div>
+        </div>
+      </div>
+      <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      <div class="controls">
+        <button id="btn-run" class="primary">▶ Run</button>
+        <button id="btn-clear">Clear output</button>
+        <span id="status" class="status"></span>
+      </div>
+    </section>
+
+    <section class="output-pane">
+      <div class="bar"><span class="label">output</span></div>
+      <pre id="output" aria-live="polite"></pre>
+      <div id="error" class="error" role="alert"></div>
+    </section>
+  </main>
+
+  <footer>
+    Part of <strong>AppIdeasAutomated</strong> — an automated Claude Code routine
+    that builds one project a day. Source category:
+    <a href="https://github.com/codecrafters-io/build-your-own-x">build-your-own-x</a> → Programming Language.
+  </footer>
+
+  <script src="mica-core.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

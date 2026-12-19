@@ -548,8 +548,37 @@ self-contained browser playground, and a **Playwright e2e** (18 checks) driving
 the playground in a real browser. Lives in
 [`projects/phase4-build-your-own-x/json-parser`](./projects/phase4-build-your-own-x/json-parser/).
 
+### Programming Language
+
+Unlocked 2026-12-19. Source: the **Build your own Programming Language /
+Interpreter** category of build-your-own-x.
+
+- [x] Mica — a small language (lexer + Pratt parser + tree-walking interpreter) — 2026-12-19
+
+Most "build your own language" tutorials stop at an arithmetic calculator. This
+routine built the category to its usual bar instead: **Mica**, a small but real
+dynamically-typed language with a hand-written lexer, a **Pratt
+(precedence-climbing) parser**, and a **tree-walking interpreter** with genuine
+**lexical closures** — all with **no `eval`, no `new Function`, and no
+dependencies**. It has numbers, strings, bools, `nil`, arrays and first-class
+functions; `let`/assignment (incl. `+= -= *= /=`); `if/else`, `while`, C-style
+`for`, `break`/`continue`, `return`; short-circuiting `&&`/`||`; deep array
+equality; negative indexing and index assignment; closures that keep private
+mutable state (two counters are provably independent); recursion with call-site
+arity checks; and a builtin library (`print len push pop str num type floor ceil
+round abs sqrt min max upper lower split join slice range clock`). It guards
+against runaway loops with a step limit and reports **precise, caret-annotated
+errors** (line/column) from every stage. It ships a DOM/IO-free core (Node +
+browser), a **128-assertion** test suite (lexer, parser, interpreter, scope,
+closures, errors, and whole programs — FizzBuzz, a map/filter/reduce written in
+Mica itself, a memoized fib), a CLI that runs files / `-e` one-liners / a
+`--demo` / `--tokens` / `--ast` dumps / an interactive REPL, a self-contained
+browser playground with runnable examples, and a **Playwright e2e** (25 checks)
+driving the playground in a real browser. Lives in
+[`projects/phase4-build-your-own-x/mini-lang`](./projects/phase4-build-your-own-x/mini-lang/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
-dependency-free, headless-verifiable spirit: a small programming-language
-interpreter, a command-line-tool framework, a from-scratch date/time or URL
-parser).
+dependency-free, headless-verifiable spirit: a command-line-tool / arg-parsing
+framework, a from-scratch date/time or URL parser, or a small Lisp/Scheme
+interpreter).
