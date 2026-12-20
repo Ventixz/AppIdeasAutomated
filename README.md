@@ -81,7 +81,8 @@ framework, or an external account that can't be verified headless here.
 | Template Engine | ✅ **1 / 1** — a from-scratch, safe-expression template engine (2026-12-15) |
 | Regex Engine | ✅ **1 / 1** — a from-scratch NFA regex engine, linear-time, no backtracking (2026-12-17) |
 | JSON Parser | ✅ **1 / 1** — a from-scratch JSON parser & serializer, precise errors, RFC 6901 pointers (2026-12-18) |
-| Programming Language | 🔨 **1 / …** — **Mica**, a small language: lexer + Pratt parser + tree-walking interpreter, real closures, no `eval` (2026-12-19) |
+| Programming Language | ✅ **1 / 1** — **Mica**, a small language: lexer + Pratt parser + tree-walking interpreter, real closures, no `eval` (2026-12-19) |
+| Shell | ✅ **1 / 1** — **msh**, a POSIX-ish shell over an in-memory VFS: tokenizer + parser + expander + executor, pipes/redirects/globbing/`$(…)`, ~35 built-ins, no process spawning (2026-12-20) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -2110,10 +2111,39 @@ and `--ast` dumps / an interactive REPL, a self-contained browser playground
 with runnable examples, and a **Playwright e2e** (25 checks) driving the
 playground in a real browser. Lives in
 [`projects/phase4-build-your-own-x/mini-lang`](./projects/phase4-build-your-own-x/mini-lang/).
+
+**2026-12-20 — Shell (Day 186).** The next buildable-to-bar category of
+build-your-own-x is **Build your own Shell**. Most tutorials there write a REPL
+that immediately shells out to the real OS (`fork`/`exec`) — not portable, not
+headless-verifiable, and not really "from scratch" (the OS does the interesting
+part). This routine built **msh** instead: an implementation of the shell
+*language itself*, end to end, with **no process spawning** and **no host
+filesystem access** — everything runs over an **in-memory virtual filesystem**,
+so one dependency-free core powers the CLI, the tests, and the browser
+playground. It has a **quote-aware tokenizer** (single/double quotes, escapes,
+operators, comments), a **recursive-descent parser** (command lists, pipelines,
+redirections), and a complete **expander**: `$var` / `${var}` /
+`${var:-default}` / `${#var}`, the specials `$?`/`$$`/`$#`, `~`, **command
+substitution `$(…)`** (recursively re-running the inner line), **field
+splitting** on `IFS` applied only to unquoted expansions, and **filename
+globbing** (`*`, `?`, `[a-z]`, `[!set]`) via a hand-written backtracking matcher.
+The executor runs **pipelines** (stdout→stdin), **redirections** (`> >> < 2>`),
+and **`;`/`&&`/`||` lists** with correct short-circuit on exit status, plus
+**~35 built-in commands** (`cat cd cp echo env export expr grep head ls mkdir mv
+printf pwd rev rm seq sort tail test touch tr uniq wc` and more, including
+`[ … ]`) — all with **no `eval`, no `new Function`, no `child_process`, no
+`fs`**. It ships a DOM/IO-free core (Node + browser), a **162-assertion** test
+suite (VFS, tokenizer, parser, every expansion path, pipes, redirects,
+conditionals, globbing, command substitution, and each built-in), a CLI with an
+interactive REPL / `-c` one-liner / `--demo` / script-file / stdin modes, a
+self-contained browser **terminal** playground (clickable examples, command
+history), and a **Playwright e2e** (17 checks) driving the terminal in a real
+browser. Lives in
+[`projects/phase4-build-your-own-x/shell`](./projects/phase4-build-your-own-x/shell/).
 The next run continues down build-your-own-x from the next buildable-to-bar
 category (candidates in the same vanilla, dependency-free, headless-verifiable
-spirit: a command-line-tool / arg-parsing framework, a from-scratch date/time or
-URL parser, or a small Lisp/Scheme interpreter).
+spirit: a command-line arg-parsing framework, a from-scratch date/time or URL
+parser, a small Lisp/Scheme interpreter, or a from-scratch diff tool).
 
 ## Projects built so far
 
@@ -2304,6 +2334,7 @@ URL parser, or a small Lisp/Scheme interpreter).
 | 183 | [Regex Engine (from scratch, NFA + Pike VM, linear-time)](./projects/phase4-build-your-own-x/regex-engine/) | Regex Engine · Source 4 | 2026-12-17 |
 | 184 | [JSON Parser (from scratch, lexer + recursive descent + serializer)](./projects/phase4-build-your-own-x/json-parser/) | JSON Parser · Source 4 | 2026-12-18 |
 | 185 | [Mica — a tiny language (lexer + Pratt parser + tree-walking interpreter)](./projects/phase4-build-your-own-x/mini-lang/) | Programming Language · Source 4 | 2026-12-19 |
+| 186 | [msh — a shell from scratch (tokenizer + parser + expander + executor over a virtual FS)](./projects/phase4-build-your-own-x/shell/) | Shell · Source 4 | 2026-12-20 |
 
 ## Repository layout
 
@@ -2424,6 +2455,7 @@ projects/
     template-engine/          # a logic-ful template engine that is parsed & interpreted, never eval-ed: a tokenizer, a Pratt expression parser (literals, member/index access, arithmetic, comparison, boolean logic, `in`, array literals, a `|` filter pipeline), a statement grammar ({{ }}/{{{ }}}, if/elif/else, for…else w/ a `loop` helper, set, {% include %} partials, comments, {%- -%} whitespace trim), autoescaping on by default + ~20 built-in filters, and an Environment for named templates/includes/shared filters; one DOM/IO-free core (CommonJS + window.Template) behind a browser playground (live editor + sandboxed preview) + a Node CLI (file/stdin/--set/partials) + 164 unit assertions + a Playwright e2e (12 checks driving the playground)
     json-parser/              # a from-scratch JSON parser & serializer that NEVER calls JSON.parse/JSON.stringify/eval: a lexer emitting positioned tokens (strings w/ all escapes + \uXXXX surrogate pairs, the full RFC 8259 number grammar, true/false/null), a recursive-descent parser (parseValue/parseObject/parseArray mirroring the grammar) into JS values, strict rejection of trailing commas/leading zeros/.5/unquoted keys/single quotes/NaN/comments/raw control chars/trailing garbage, and the standard reviver; a serializer reimplementing ECMA-262 SerializeJSONProperty (toJSON hooks, function/allowlist replacer, numeric-or-string indent, undefined→gap-vs-null, non-finite→null, cycle detection, a sortKeys canonical mode); PRECISE parse errors (1-based line/column + caret) and an RFC 6901 JSON Pointer resolver; one DOM/IO-free core (CommonJS + window.JSONEngine) behind a browser playground (live format/minify/sort, error caret, pointer resolver) + a jq-lite Node CLI + 170 unit assertions incl. DIFFERENTIAL tests vs the host JSON and a 300-case fuzz requiring byte-for-byte agreement + a Playwright e2e (18 checks driving the playground)
     mini-lang/                # Mica — a small dynamically-typed programming LANGUAGE from scratch, NO eval/new Function/deps: a hand-written lexer (positioned tokens, # // /* */ comments, string escapes incl \u), a PRATT precedence-climbing parser (statements by recursive descent, expressions by binding power — one line of precedence table, not one rule per level) → a tagged-object AST, and a TREE-WALKING interpreter over a parent-linked Environment chain so functions are real lexical CLOSURES (a makeCounter() keeps private mutable state; two counters are provably independent — asserted); numbers/strings/bools/nil/arrays/first-class fns, let + assignment (= and += -= *= /=), if/else + while + C-style for + break/continue + return, short-circuiting &&/|| that return operands, deep array ==, negative indexing + index assignment, recursion w/ call-site arity checks; return/break/continue are thrown SIGNALS caught in the evaluator (keeps expression eval clean), a step-limit guard stops while(true){}, and every stage emits a caret-annotated MicaError (line+column); builtins print/len/push/pop/str/num/type/floor/ceil/round/abs/sqrt/min/max/upper/lower/split/join/slice/range/clock; one DOM/IO-free core (CommonJS + window.Mica) behind a browser playground (editor + runnable examples + error caret) + a Node CLI (file / -e / --demo / --tokens / --ast / REPL) + 128 unit assertions (incl. whole programs: FizzBuzz, a map/filter/reduce written IN Mica, a memoized fib) + a Playwright e2e (25 checks driving the playground)
+    shell/                    # msh — a POSIX-ish SHELL from scratch, NO process spawning / NO host fs / NO deps: implements the shell LANGUAGE itself over an in-memory Virtual File System (dir/file tree, POSIX path resolution, cd/glob), so one core powers the CLI, the tests and the browser terminal. A quote-aware TOKENIZER (single/double quotes, escapes, comments, operators; $(…) and ${…} consumed as balanced units so inner spaces/operators survive) → a recursive-descent PARSER (command lists, pipelines, redirections) → a full EXPANDER ($var/${var}/${var:-def}/${#var}, $?/$$/$#, ~, command substitution $(…) that recursively re-runs the inner line, IFS field-splitting ONLY on unquoted expansions, and filename globbing * ? [a-z] [!set] via a hand-written backtracking matcher) → an EXECUTOR running pipelines (stdout→stdin), redirections (> >> < 2>) and ;/&&/|| lists with correct short-circuit on exit status; ~35 built-ins (cat cd cp echo env export expr grep head ls mkdir mv printf pwd rev rm seq sort tail test touch tr uniq wc … + [ … ]); no eval/new Function/child_process/fs; one DOM/IO-free core (CommonJS + window.MSH) behind a browser terminal playground (clickable examples, command history) + a Node CLI (REPL / -c / --demo / script-file / stdin) + 162 unit assertions + a Playwright e2e (17 checks driving the terminal)
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```

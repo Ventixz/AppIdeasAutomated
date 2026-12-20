@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>msh — a shell built from scratch</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>msh <span class="sub">a shell built from scratch, in your browser</span></h1>
+  <p class="blurb">
+    A tiny POSIX-ish shell — its own tokenizer, parser, expander and executor —
+    running over an <strong>in-memory virtual filesystem</strong>. No real
+    processes, no real files. Pipes <code>|</code>, redirects
+    <code>&gt; &gt;&gt; &lt;</code>, conditionals <code>&amp;&amp; ||</code>,
+    variables <code>$X</code>, command substitution <code>$(…)</code> and
+    globbing <code>*.txt</code> all work. Try the examples, or just type.
+  </p>
+</header>
+
+<main>
+  <section class="term-wrap">
+    <div id="terminal" class="terminal" tabindex="0" aria-label="shell terminal">
+      <div id="output" class="output"></div>
+      <div class="input-line">
+        <span id="prompt" class="prompt">msh:/home/user$</span>
+        <input id="cmdline" class="cmdline" type="text" autocomplete="off"
+               autocapitalize="off" autocorrect="off" spellcheck="false"
+               aria-label="command line" />
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <h2>Try these</h2>
+    <div id="examples" class="examples"></div>
+    <h2>Built-ins</h2>
+    <p id="builtins" class="builtins"></p>
+    <button id="reset" class="reset">Reset filesystem</button>
+  </aside>
+</main>
+
+<footer>
+  <p>
+    Part of <a href="../../../README.md">AppIdeasAutomated</a> — an automated
+    Claude Code routine. build-your-own-x: “Build your own Shell”. Everything
+    here is vanilla JavaScript with no dependencies.
+  </p>
+</footer>
+
+<script src="msh-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
