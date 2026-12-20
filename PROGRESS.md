@@ -577,8 +577,41 @@ browser playground with runnable examples, and a **Playwright e2e** (25 checks)
 driving the playground in a real browser. Lives in
 [`projects/phase4-build-your-own-x/mini-lang`](./projects/phase4-build-your-own-x/mini-lang/).
 
+### Shell
+
+Unlocked 2026-12-20. Source: the **Build your own Shell** category of
+build-your-own-x.
+
+- [x] msh — a POSIX-ish shell (tokenizer + parser + expander + executor over a virtual filesystem) — 2026-12-20
+
+Most "build your own shell" tutorials write a REPL that immediately shells out
+to the real OS (`fork`/`exec`) — which is not portable, not headless-verifiable,
+and not really "from scratch" (the OS does the interesting part). This routine
+built the category to its usual bar instead: **msh**, which implements the shell
+*language itself*, end to end, with **no process spawning** and **no host
+filesystem access** — everything runs over an **in-memory virtual filesystem**,
+so the one dependency-free core powers the CLI, the tests, and the browser
+playground. It has a **quote-aware tokenizer**, a **recursive-descent parser**
+(command lists, pipelines, redirections), and a full **expander**: `$var` /
+`${var}` / `${var:-default}` / `${#var}`, the specials `$?`/`$$`/`$#`, `~`,
+**command substitution `$(…)`** (recursively re-running the inner line), **field
+splitting** on `IFS` applied only to unquoted expansions, and **filename
+globbing** (`*`, `?`, `[a-z]`, `[!set]`) via a hand-written backtracking matcher.
+The executor runs **pipelines** (stdout→stdin), **redirections** (`> >> < 2>`),
+and **`;`/`&&`/`||` lists** with correct short-circuit on exit status, plus
+**~35 built-in commands** (`cat cd cp echo env export expr grep head ls mkdir mv
+printf pwd rev rm seq sort tail test touch tr uniq wc` and more, including
+`[ … ]`). No `eval`, no `new Function`, no `child_process`, no `fs`. It ships a
+DOM/IO-free core (Node + browser), a **162-assertion** test suite (VFS,
+tokenizer, parser, every expansion path, pipes, redirects, conditionals,
+globbing, command substitution, and each built-in), a CLI with an interactive
+REPL / `-c` one-liner / `--demo` / script-file / stdin modes, a self-contained
+browser **terminal** playground (clickable examples, command history), and a
+**Playwright e2e** (17 checks) driving the terminal in a real browser. Lives in
+[`projects/phase4-build-your-own-x/shell`](./projects/phase4-build-your-own-x/shell/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
-dependency-free, headless-verifiable spirit: a command-line-tool / arg-parsing
-framework, a from-scratch date/time or URL parser, or a small Lisp/Scheme
-interpreter).
+dependency-free, headless-verifiable spirit: a from-scratch command-line
+arg-parsing framework, a date/time or URL parser, a small Lisp/Scheme
+interpreter, or a from-scratch diff / text-search tool).
