@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pop — a tiny physics engine</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Pop <span class="sub">a 2D physics engine, built from scratch</span></h1>
+    <p class="tagline">
+      Rigid bodies, SAT collision detection, impulse resolution with friction
+      and restitution — one dependency-free JavaScript file. No engine, no
+      library. Click the canvas to drop a shape.
+    </p>
+  </header>
+
+  <main>
+    <section class="stage-pane">
+      <div class="bar">
+        <span class="label">world</span>
+        <div class="scenes">
+          <span class="scenes-label">scenes:</span>
+          <div class="scene-buttons">
+            <button data-scene="stack">box tower</button>
+            <button data-scene="drop">bouncing balls</button>
+            <button data-scene="pyramid">pyramid</button>
+            <button data-scene="elastic">elastic pair</button>
+            <button data-scene="mixed">mixed rain</button>
+          </div>
+        </div>
+      </div>
+      <canvas id="stage" width="760" height="460"></canvas>
+      <div class="controls">
+        <button id="btn-play" class="primary">⏸ Pause</button>
+        <button id="btn-step">Step</button>
+        <button id="btn-reset">Reset</button>
+        <label class="spawn-pick">
+          drop:
+          <select id="spawn-shape">
+            <option value="circle">● circle</option>
+            <option value="box">■ box</option>
+          </select>
+        </label>
+        <span id="status" class="status"></span>
+      </div>
+    </section>
+
+    <aside class="info-pane">
+      <div class="bar"><span class="label">live readout</span></div>
+      <dl class="readout">
+        <dt>scene</dt><dd id="r-scene">—</dd>
+        <dt>bodies</dt><dd id="r-bodies">—</dd>
+        <dt>contacts</dt><dd id="r-contacts">—</dd>
+        <dt>kinetic E</dt><dd id="r-energy">—</dd>
+        <dt>step</dt><dd id="r-step">—</dd>
+      </dl>
+      <p class="hint">
+        Each frame runs two fixed <code>world.step(1/120)</code> substeps:
+        broadphase → SAT narrowphase → sequential impulses → semi-implicit
+        Euler → positional correction. Green dots are live contact points; the
+        arrow is the contact normal.
+      </p>
+      <label class="toggle"><input type="checkbox" id="show-contacts" checked> show contacts</label>
+    </aside>
+  </main>
+
+  <footer>
+    Part of <strong>AppIdeasAutomated</strong> — an automated Claude Code routine
+    that builds one project a day. Source category:
+    <a href="https://github.com/codecrafters-io/build-your-own-x">build-your-own-x</a> → Physics Engine.
+  </footer>
+
+  <script src="physics-core.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
