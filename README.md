@@ -81,7 +81,8 @@ framework, or an external account that can't be verified headless here.
 | Template Engine | ✅ **1 / 1** — a from-scratch, safe-expression template engine (2026-12-15) |
 | Regex Engine | ✅ **1 / 1** — a from-scratch NFA regex engine, linear-time, no backtracking (2026-12-17) |
 | JSON Parser | ✅ **1 / 1** — a from-scratch JSON parser & serializer, precise errors, RFC 6901 pointers (2026-12-18) |
-| Programming Language | 🔨 **1 / …** — **Mica**, a small language: lexer + Pratt parser + tree-walking interpreter, real closures, no `eval` (2026-12-19) |
+| Programming Language | ✅ **1 / 1** — **Mica**, a small language: lexer + Pratt parser + tree-walking interpreter, real closures, no `eval` (2026-12-19) |
+| Physics Engine | 🔨 **1 / …** — **Pop**, a 2D rigid-body engine: SAT collision + impulse solver with friction & restitution, deterministic, no deps (2026-12-21) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -2110,6 +2111,37 @@ and `--ast` dumps / an interactive REPL, a self-contained browser playground
 with runnable examples, and a **Playwright e2e** (25 checks) driving the
 playground in a real browser. Lives in
 [`projects/phase4-build-your-own-x/mini-lang`](./projects/phase4-build-your-own-x/mini-lang/).
+
+**2026-12-21 — Physics Engine (Day 186).** The next buildable-to-bar category of
+build-your-own-x is **Build your own Physics Engine**. Most tutorials in it stop
+at bouncing circles; the routine built **Pop** instead — a small but real 2D
+rigid-body engine with **no dependencies, no DOM in the core, and no
+game/physics library**, just linear algebra. It has `Vec2`/`Mat2` primitives;
+two convex shapes (`Circle`, convex `Polygon`, plus a `Box` helper) whose mass,
+centre of mass and **moment of inertia are derived from the geometry** and a
+density (a solid disk is ½mr²; a polygon integrates area/centroid/second-moment
+over its edges and recenters on its centroid — a box lands on the textbook
+`m(w²+h²)/12`, asserted); collision **detection** via the **Separating Axis
+Theorem**, yielding a contact manifold (normal + penetration + up to two contact
+points) for circle/circle, circle/polygon and polygon/polygon (with
+reference/incident-face **Sutherland–Hodgman clipping**) behind a cheap AABB
+broadphase; and collision **resolution** by **sequential impulses** — mixed
+restitution, **Coulomb friction** (static + dynamic), full angular terms at the
+contacts, a resting-contact restitution cut-off that stops jitter, and Baumgarte
+positional correction with slop. The `World` steps with **semi-implicit
+(symplectic) Euler** and is **deterministic** (identical inputs → bit-identical
+state). With no host oracle to diff against, the suite asserts **physical
+invariants**: exact geometry, momentum conservation, a no-energy-created ceiling
+for elastic collisions, bounce height ordered by restitution, friction
+decelerating a slide, towers and pyramids staying standing, dropped balls
+resting *on* the surface, and deep overlaps relaxing apart rather than exploding
+to `NaN`. It ships a DOM/IO-free core (CommonJS + `window.Physics`), a
+**67-assertion** unit suite, a headless CLI (`--demo` / `--scene` / `--trace` /
+`--json` / a `--verify` invariant check), a self-contained **canvas playground**
+(box tower, pyramid, bouncing balls, an elastic pair, mixed rain; click to drop
+a shape; live contact points + normals), and a **Playwright e2e** (20 checks
+driving the canvas). Lives in
+[`projects/phase4-build-your-own-x/physics-engine`](./projects/phase4-build-your-own-x/physics-engine/).
 The next run continues down build-your-own-x from the next buildable-to-bar
 category (candidates in the same vanilla, dependency-free, headless-verifiable
 spirit: a command-line-tool / arg-parsing framework, a from-scratch date/time or
@@ -2304,6 +2336,7 @@ URL parser, or a small Lisp/Scheme interpreter).
 | 183 | [Regex Engine (from scratch, NFA + Pike VM, linear-time)](./projects/phase4-build-your-own-x/regex-engine/) | Regex Engine · Source 4 | 2026-12-17 |
 | 184 | [JSON Parser (from scratch, lexer + recursive descent + serializer)](./projects/phase4-build-your-own-x/json-parser/) | JSON Parser · Source 4 | 2026-12-18 |
 | 185 | [Mica — a tiny language (lexer + Pratt parser + tree-walking interpreter)](./projects/phase4-build-your-own-x/mini-lang/) | Programming Language · Source 4 | 2026-12-19 |
+| 186 | [Pop — a 2D physics engine (SAT collision + impulse solver, deterministic)](./projects/phase4-build-your-own-x/physics-engine/) | Physics Engine · Source 4 | 2026-12-21 |
 
 ## Repository layout
 
@@ -2424,6 +2457,7 @@ projects/
     template-engine/          # a logic-ful template engine that is parsed & interpreted, never eval-ed: a tokenizer, a Pratt expression parser (literals, member/index access, arithmetic, comparison, boolean logic, `in`, array literals, a `|` filter pipeline), a statement grammar ({{ }}/{{{ }}}, if/elif/else, for…else w/ a `loop` helper, set, {% include %} partials, comments, {%- -%} whitespace trim), autoescaping on by default + ~20 built-in filters, and an Environment for named templates/includes/shared filters; one DOM/IO-free core (CommonJS + window.Template) behind a browser playground (live editor + sandboxed preview) + a Node CLI (file/stdin/--set/partials) + 164 unit assertions + a Playwright e2e (12 checks driving the playground)
     json-parser/              # a from-scratch JSON parser & serializer that NEVER calls JSON.parse/JSON.stringify/eval: a lexer emitting positioned tokens (strings w/ all escapes + \uXXXX surrogate pairs, the full RFC 8259 number grammar, true/false/null), a recursive-descent parser (parseValue/parseObject/parseArray mirroring the grammar) into JS values, strict rejection of trailing commas/leading zeros/.5/unquoted keys/single quotes/NaN/comments/raw control chars/trailing garbage, and the standard reviver; a serializer reimplementing ECMA-262 SerializeJSONProperty (toJSON hooks, function/allowlist replacer, numeric-or-string indent, undefined→gap-vs-null, non-finite→null, cycle detection, a sortKeys canonical mode); PRECISE parse errors (1-based line/column + caret) and an RFC 6901 JSON Pointer resolver; one DOM/IO-free core (CommonJS + window.JSONEngine) behind a browser playground (live format/minify/sort, error caret, pointer resolver) + a jq-lite Node CLI + 170 unit assertions incl. DIFFERENTIAL tests vs the host JSON and a 300-case fuzz requiring byte-for-byte agreement + a Playwright e2e (18 checks driving the playground)
     mini-lang/                # Mica — a small dynamically-typed programming LANGUAGE from scratch, NO eval/new Function/deps: a hand-written lexer (positioned tokens, # // /* */ comments, string escapes incl \u), a PRATT precedence-climbing parser (statements by recursive descent, expressions by binding power — one line of precedence table, not one rule per level) → a tagged-object AST, and a TREE-WALKING interpreter over a parent-linked Environment chain so functions are real lexical CLOSURES (a makeCounter() keeps private mutable state; two counters are provably independent — asserted); numbers/strings/bools/nil/arrays/first-class fns, let + assignment (= and += -= *= /=), if/else + while + C-style for + break/continue + return, short-circuiting &&/|| that return operands, deep array ==, negative indexing + index assignment, recursion w/ call-site arity checks; return/break/continue are thrown SIGNALS caught in the evaluator (keeps expression eval clean), a step-limit guard stops while(true){}, and every stage emits a caret-annotated MicaError (line+column); builtins print/len/push/pop/str/num/type/floor/ceil/round/abs/sqrt/min/max/upper/lower/split/join/slice/range/clock; one DOM/IO-free core (CommonJS + window.Mica) behind a browser playground (editor + runnable examples + error caret) + a Node CLI (file / -e / --demo / --tokens / --ast / REPL) + 128 unit assertions (incl. whole programs: FizzBuzz, a map/filter/reduce written IN Mica, a memoized fib) + a Playwright e2e (25 checks driving the playground)
+    physics-engine/           # Pop — a 2D rigid-body PHYSICS ENGINE from scratch, NO deps/DOM-in-core/game library, just linear algebra: Vec2/Mat2 primitives; two convex shapes (Circle, convex Polygon, Box helper) whose mass/centre-of-mass/MOMENT OF INERTIA are DERIVED from geometry+density (solid disk ½mr²; a polygon integrates area/centroid/second-moment over its edges and recenters on its centroid — a box lands on the textbook m(w²+h²)/12, asserted); collision DETECTION via the SEPARATING AXIS THEOREM giving a contact manifold (normal + penetration + up to 2 points) for circle/circle, circle/polygon and polygon/polygon (reference/incident-face Sutherland–Hodgman clipping) behind a cheap AABB broadphase; collision RESOLUTION by SEQUENTIAL IMPULSES — mixed restitution, COULOMB friction (static+dynamic), full angular terms at the contacts, a resting-contact restitution cut-off (no jitter), Baumgarte positional correction w/ slop; a World stepping with semi-implicit (symplectic) Euler that is DETERMINISTIC (identical inputs → bit-identical state, asserted); no host oracle so tests assert PHYSICAL INVARIANTS (exact geometry, momentum conservation, no-energy-created ceiling for elastic hits, bounce height ordered by restitution, friction decelerates a slide, towers/pyramids stay standing, dropped balls rest ON the surface, deep overlaps relax not NaN); one DOM/IO-free core (CommonJS + window.Physics) behind a canvas playground (box tower / pyramid / bouncing balls / elastic pair / mixed rain, click-to-spawn, live contact points + normals) + a Node CLI (--demo / --scene / --steps / --trace / --json / --verify) + 67 unit assertions + a Playwright e2e (20 checks driving the canvas)
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```

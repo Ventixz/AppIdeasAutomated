@@ -577,6 +577,43 @@ browser playground with runnable examples, and a **Playwright e2e** (25 checks)
 driving the playground in a real browser. Lives in
 [`projects/phase4-build-your-own-x/mini-lang`](./projects/phase4-build-your-own-x/mini-lang/).
 
+### Physics Engine
+
+Unlocked 2026-12-21. Source: the **Build your own Physics Engine** category of
+build-your-own-x.
+
+- [x] Pop — a 2D rigid-body engine (SAT collision + impulse solver) — 2026-12-21
+
+Most "build your own physics" tutorials stop at bouncing circles. This routine
+built the category to its usual bar instead: **Pop**, a small but real 2D
+rigid-body engine with **no dependencies, no DOM in the core, and no
+game/physics library** — just linear algebra. It has `Vec2`/`Mat2` primitives;
+two convex shapes (`Circle` and convex `Polygon`, plus a `Box` helper) whose
+**mass, centre of mass and moment of inertia are derived from the geometry** and
+a density (a solid disk is ½mr²; a polygon integrates area/centroid/second-
+moment over its edges and recenters on its centroid — a box comes out to the
+textbook `m(w²+h²)/12`, asserted); collision **detection** via the **Separating
+Axis Theorem** producing a contact manifold (normal + penetration + up to two
+contact points) for circle/circle, circle/polygon and polygon/polygon (with
+reference/incident-face **Sutherland–Hodgman clipping**), behind a cheap AABB
+broadphase; and collision **resolution** by **sequential impulses** — mixed
+restitution, **Coulomb friction** (static + dynamic), full angular terms at the
+contacts, a resting-contact restitution cut-off (no jitter), and Baumgarte
+positional correction with slop. The `World` steps with **semi-implicit
+(symplectic) Euler** and is **deterministic** (identical inputs → bit-identical
+state, asserted). Because there is no host oracle to diff against, the suite
+leans on **physical invariants**: exact geometry, conservation of momentum, a
+no-energy-created ceiling under elastic collisions, bounce-height ordering by
+restitution, friction decelerating a slide, towers/pyramids staying standing,
+dropped balls resting *on* the surface, and deep overlaps relaxing apart instead
+of exploding to `NaN`. It ships a DOM/IO-free core (CommonJS + `window.Physics`),
+a **67-assertion** unit suite, a headless CLI (`--demo` / `--scene` / `--trace` /
+`--json` / a `--verify` invariant check), a self-contained **canvas playground**
+(box tower, pyramid, bouncing balls, an elastic pair, mixed rain; click to drop
+a shape; live contact points + normals), and a **Playwright e2e** (20 checks
+driving the canvas). Lives in
+[`projects/phase4-build-your-own-x/physics-engine`](./projects/phase4-build-your-own-x/physics-engine/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
 dependency-free, headless-verifiable spirit: a command-line-tool / arg-parsing
