@@ -614,8 +614,44 @@ a shape; live contact points + normals), and a **Playwright e2e** (20 checks
 driving the canvas). Lives in
 [`projects/phase4-build-your-own-x/physics-engine`](./projects/phase4-build-your-own-x/physics-engine/).
 
+### Lisp Interpreter
+
+Unlocked 2026-12-22. Source: the **Build your own Lisp / Scheme interpreter**
+category of build-your-own-x.
+
+- [x] Sprig — a tiny Lisp (reader + cons cells + trampolined evaluator) — 2026-12-22
+
+The single most iconic "build your own X" entry, and genuinely distinct from
+Day 185's Mica — that was a C-style imperative language, whereas a Lisp is
+homoiconic, with s-expressions and macros. Most tutorials stop at an arithmetic
+reader and a dozen-case `switch`; this routine built **Sprig** to the usual bar
+instead: a small but real Lisp with **no `eval`, no `new Function`, and no
+dependencies**. A hand-written reader (a tokenizer that remembers line/column +
+a recursive parser) turns characters into s-expressions built from **honest cons
+cells**, so `car`/`cdr`/`cons`, dotted pairs `(a . b)`, improper argument lists
+and destructive `set-car!`/`set-cdr!` all behave the way Lisp expects. The
+evaluator is a **trampoline** — a `while` loop that reuses its own frame in tail
+position — giving **proper tail calls**: a tail-recursive loop to a million, or
+mutual `even?`/`odd?` to 200,000, runs in constant JS stack (a naive interpreter
+overflows around ten thousand frames). It has interned symbols (so `eq?` is
+identity), Scheme truthiness (only `#f` is false; `()` is truthy), genuine
+**lexical closures**, the special forms `if cond case and or when unless define
+set! lambda begin let let* letrec` and **named `let`**, **quasiquote** (unquote /
+splicing / dotted tails / nesting), **non-hygienic macros** (`define-macro`,
+which see unevaluated code), and ~90 builtins (arithmetic, list surgery,
+`map`/`filter`/`fold`/`sort`/`apply`, string & symbol ops, buffered
+`display`/`print`, and `eval` so runtime-assembled code runs). With no host
+oracle to diff against, the **169-assertion** suite leans on known results and
+invariants: factorial/fib/Ackermann/FizzBuzz/quicksort, two counters keeping
+provably-independent state, the tail-call stress tests, macros that expand
+correctly and short-circuit, and quasiquote templating. It ships a DOM/IO-free
+core (CommonJS + `window.Sprig`), a CLI (run files / `-e` one-liners / `--demo` /
+`--tokens` / `--read` / a balanced-paren REPL), a self-contained browser
+playground (editor + a live REPL that shares state), and a **Playwright e2e**
+(22 checks). Lives in
+[`projects/phase4-build-your-own-x/lisp`](./projects/phase4-build-your-own-x/lisp/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
 dependency-free, headless-verifiable spirit: a command-line-tool / arg-parsing
-framework, a from-scratch date/time or URL parser, or a small Lisp/Scheme
-interpreter).
+framework, or a from-scratch date/time or URL parser).

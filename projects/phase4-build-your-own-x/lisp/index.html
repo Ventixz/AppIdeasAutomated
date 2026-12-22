@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sprig — a tiny Lisp</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>🌱 Sprig</h1>
+    <p class="tagline">A tiny Lisp (Scheme-flavoured) — reader, cons cells, closures, proper tail calls, quasiquote &amp; macros — written from scratch in one dependency-free JS file.</p>
+  </header>
+
+  <main>
+    <section class="panel editor-panel">
+      <div class="panel-head">
+        <h2>Program</h2>
+        <div class="examples">
+          <span>examples:</span>
+          <div class="example-buttons" id="examples"></div>
+        </div>
+      </div>
+      <textarea id="input" spellcheck="false" aria-label="Sprig program"></textarea>
+      <div class="controls">
+        <button id="btn-run" class="primary">Run ▶</button>
+        <button id="btn-clear">Clear</button>
+        <span id="status" class="status"></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Output</h2></div>
+      <pre id="output" class="output" aria-live="polite"></pre>
+      <div class="panel-head"><h2>Result</h2></div>
+      <pre id="result" class="result"></pre>
+      <div id="error" class="error" role="alert"></div>
+    </section>
+  </main>
+
+  <section class="panel repl-panel">
+    <div class="panel-head"><h2>REPL</h2><span class="hint">one expression at a time — shares state with the program above</span></div>
+    <div id="repl-log" class="repl-log"></div>
+    <div class="repl-input-row">
+      <span class="prompt">&gt;</span>
+      <input id="repl-input" type="text" spellcheck="false" placeholder="(+ 1 2 3)" aria-label="REPL input" />
+      <button id="btn-repl">Eval</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>Part of <a href="../../../README.md">AppIdeasAutomated</a> — an automated Claude Code routine that builds one project a day. Source 4: <a href="https://github.com/codecrafters-io/build-your-own-x">build-your-own-x</a>.</p>
+  </footer>
+
+  <script src="sprig-core.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
