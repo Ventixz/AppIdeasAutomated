@@ -1,0 +1,170 @@
+:root {
+  --bg: #0f1419;
+  --panel: #171d26;
+  --panel-2: #1e2631;
+  --ink: #e6edf3;
+  --muted: #8b98a9;
+  --accent: #7ee787;
+  --accent-2: #58a6ff;
+  --err: #ff7b72;
+  --border: #2b3542;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  padding: 0 16px 48px;
+}
+
+header {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 0 12px;
+}
+h1 { margin: 0 0 4px; font-size: 2rem; }
+.tagline { color: var(--muted); margin: 0; max-width: 70ch; }
+
+main {
+  max-width: 1100px;
+  margin: 18px auto 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+}
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.panel-head h2 { font-size: 0.95rem; margin: 0; color: var(--accent); text-transform: lowercase; letter-spacing: .02em; }
+.hint { color: var(--muted); font-size: .78rem; }
+
+.examples { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.examples > span { color: var(--muted); font-size: .78rem; }
+.example-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+.example-buttons button {
+  background: var(--panel-2);
+  color: var(--accent-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-size: .78rem;
+  cursor: pointer;
+}
+.example-buttons button:hover { border-color: var(--accent-2); }
+
+textarea#input {
+  width: 100%;
+  height: 340px;
+  resize: vertical;
+  background: var(--panel-2);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+  tab-size: 2;
+}
+textarea#input:focus, input#repl-input:focus { outline: 2px solid var(--accent-2); outline-offset: -1px; }
+
+.controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--ink);
+  padding: 7px 14px;
+  font-size: .85rem;
+}
+button:hover { border-color: var(--accent-2); }
+button.primary { background: var(--accent); color: #07210c; border-color: var(--accent); font-weight: 600; }
+button.primary:hover { filter: brightness(1.08); }
+
+.status { font-size: .8rem; color: var(--muted); }
+.status.ok { color: var(--accent); }
+.status.err { color: var(--err); }
+
+.output, .result {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 1.5em;
+  margin: 0 0 10px;
+}
+.result { color: var(--accent); min-height: 1.5em; }
+.error {
+  color: var(--err);
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: pre-wrap;
+  min-height: 0;
+}
+
+.repl-panel { max-width: 1100px; margin: 16px auto 0; }
+.repl-log {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  min-height: 2em;
+}
+.repl-log .entry { margin-bottom: 4px; }
+.repl-log .in { color: var(--accent-2); }
+.repl-log .in::before { content: "> "; color: var(--muted); }
+.repl-log .out { color: var(--accent); }
+.repl-log .out::before { content: "⇒ "; color: var(--muted); }
+.repl-log .disp { color: var(--muted); }
+.repl-log .rerr { color: var(--err); }
+.repl-input-row { display: flex; gap: 8px; align-items: center; }
+.repl-input-row .prompt { color: var(--muted); font-family: var(--mono); }
+input#repl-input {
+  flex: 1;
+  background: var(--panel-2);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+footer {
+  max-width: 1100px;
+  margin: 28px auto 0;
+  color: var(--muted);
+  font-size: .82rem;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+footer a { color: var(--accent-2); }
