@@ -651,7 +651,41 @@ playground (editor + a live REPL that shares state), and a **Playwright e2e**
 (22 checks). Lives in
 [`projects/phase4-build-your-own-x/lisp`](./projects/phase4-build-your-own-x/lisp/).
 
+### Git
+
+Unlocked 2026-12-23. Source: the **Build your own Git** category of
+build-your-own-x.
+
+- [x] Twig — a tiny git (SHA-1 from scratch + content-addressable store) — 2026-12-23
+
+Most "build your own git" tutorials stop at `hash-object`/`cat-file`. This
+routine built the category to its usual bar instead: **Twig**, a small but real
+version control system with **no dependencies, no Node `crypto`, no `zlib`, and
+no `git` binary** — and, rare for a from-scratch project, an **authoritative
+external oracle**. **SHA-1 is implemented here by hand** (RFC 3174, passing the
+standard known-answer tests incl. a million `a`s), and objects are hashed in
+git's **exact canonical form** (`"<type> <len>\0<body>"`), with trees in git's
+**binary entry layout and sort order** — so the 40-hex IDs Twig produces for
+blobs, trees and commits are **byte-identical to the ones the real `git` binary
+produces**. It has the full git object model (blob/tree/commit), a staging
+index, `add`, `status` (staged/unstaged/untracked by diffing working ↔ index ↔
+HEAD), `commit`, `log` (parent-chain walk), `branch`, `checkout` (restores the
+working tree + attaches/detaches HEAD), `cat-file`, `ls-tree`, `write-tree`, and
+an LCS line `diff`. Two things are deliberately simplified and **neither touches
+object identity**: loose objects are stored uncompressed (no DEFLATE), and the
+index is a small text file rather than git's binary one. The core talks to a
+pluggable filesystem, so the same code drives an in-memory tree in the
+browser/tests and Node's `fs` in the CLI. It ships a DOM/IO-free core, a
+**90-assertion** suite — SHA-1 KATs, git-identical blob/tree/commit IDs, the
+VCS workflow, and a **live differential test that shells out to the real `git`
+binary** and diffs `write-tree`/`hash-object` — a full Node CLI (`--demo` plus
+every command), a self-contained browser playground (a working-tree editor + a
+`twig` terminal + a live repo-state panel), and a **Playwright e2e** (28 checks)
+driving the playground in a real browser. Lives in
+[`projects/phase4-build-your-own-x/git`](./projects/phase4-build-your-own-x/git/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
-dependency-free, headless-verifiable spirit: a command-line-tool / arg-parsing
-framework, or a from-scratch date/time or URL parser).
+dependency-free, headless-verifiable spirit: a from-scratch command-line-tool /
+arg-parsing framework, a date/time or URL parser, or a small key-value
+**database** with its own on-disk format).

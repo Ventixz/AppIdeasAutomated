@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Twig — a tiny git</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>🌿 Twig</h1>
+    <p class="tagline">
+      A tiny <strong>git</strong> written from scratch — SHA-1 by hand, a
+      content-addressable object store, trees, commits, branches and checkout —
+      in one dependency-free JS file. Object IDs are <strong>byte-identical to
+      real git</strong>.
+    </p>
+  </header>
+
+  <main>
+    <section class="panel files-panel">
+      <div class="panel-head">
+        <h2>Working tree</h2>
+        <span class="hint">edit files, then stage &amp; commit them</span>
+      </div>
+      <div class="file-editor">
+        <input id="fname" type="text" placeholder="path (e.g. src/app.js)" spellcheck="false" />
+        <textarea id="fbody" spellcheck="false" placeholder="file contents…"></textarea>
+        <div class="file-controls">
+          <button id="btn-write" class="primary">Write file</button>
+          <button id="btn-del">Delete</button>
+        </div>
+      </div>
+      <ul id="filelist" class="filelist" aria-label="working tree files"></ul>
+    </section>
+
+    <section class="panel term-panel">
+      <div class="panel-head">
+        <h2>Twig terminal</h2>
+        <div class="examples">
+          <span>try:</span>
+          <div class="example-buttons" id="examples"></div>
+        </div>
+      </div>
+      <div id="term" class="term" aria-live="polite"></div>
+      <div class="term-input">
+        <span class="prompt">twig&nbsp;$</span>
+        <input id="cmd" type="text" spellcheck="false"
+               placeholder="init · add . · commit -m &quot;msg&quot; · log · status · cat-file -p HEAD" />
+        <button id="btn-run" class="primary">Run ▶</button>
+      </div>
+    </section>
+
+    <section class="panel state-panel">
+      <div class="panel-head"><h2>Repository state</h2></div>
+      <div id="state" class="state"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      Part of <strong>AppIdeasAutomated</strong> — an automated Claude Code
+      routine. Source 4: <em>build-your-own-x</em>, the “Build your own Git”
+      category. The engine is in <code>twig-core.js</code>; no libraries, no
+      <code>crypto</code>, no <code>git</code> binary.
+    </p>
+  </footer>
+
+  <script src="twig-core.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
