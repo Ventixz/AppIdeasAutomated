@@ -83,7 +83,8 @@ framework, or an external account that can't be verified headless here.
 | JSON Parser | ✅ **1 / 1** — a from-scratch JSON parser & serializer, precise errors, RFC 6901 pointers (2026-12-18) |
 | Programming Language | ✅ **1 / 1** — **Mica**, a small language: lexer + Pratt parser + tree-walking interpreter, real closures, no `eval` (2026-12-19) |
 | Physics Engine | ✅ **1 / 1** — **Pop**, a 2D rigid-body engine: SAT collision + impulse solver with friction & restitution, deterministic, no deps (2026-12-21) |
-| Lisp Interpreter | 🔨 **1 / …** — **Sprig**, a tiny Lisp: reader + cons cells + evaluator with real closures, proper tail calls, quasiquote & macros, no `eval` (2026-12-22) |
+| Lisp Interpreter | ✅ **1 / 1** — **Sprig**, a tiny Lisp: reader + cons cells + evaluator with real closures, proper tail calls, quasiquote & macros, no `eval` (2026-12-22) |
+| Git | 🔨 **1 / …** — **Twig**, a tiny git: SHA-1 from scratch + content-addressable store, trees/commits/branches/checkout, **object IDs byte-identical to real git** (2026-12-23) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -2175,10 +2176,39 @@ one-liners / `--demo` / `--tokens` / `--read` / a balanced-paren REPL), a
 self-contained browser playground (editor + a live REPL that shares state), and
 a **Playwright e2e** (22 checks driving the playground). Lives in
 [`projects/phase4-build-your-own-x/lisp`](./projects/phase4-build-your-own-x/lisp/).
+
+**2026-12-23 — Git (Day 188).** The next buildable-to-bar category of
+build-your-own-x is **Build your own Git** — and unlike almost every other
+from-scratch project, git comes with an **authoritative external oracle**: the
+real `git` binary. Most tutorials stop at `hash-object`/`cat-file`; the routine
+built **Twig** to the usual bar instead — a small but real version control
+system with **no dependencies, no Node `crypto`, no `zlib`, and no `git`
+binary**. **SHA-1 is implemented here by hand** (RFC 3174, passing the standard
+known-answer tests including a million `a`s), and objects are hashed in git's
+**exact canonical form** (`"<type> <len>\0<body>"`), with trees in git's
+**binary entry layout and sort order** — so the 40-hex IDs Twig produces for
+blobs, trees and commits come out **byte-identical to the real `git` binary's**.
+It has the full git object model (blob/tree/commit), a staging index, `add`,
+`status` (staged/unstaged/untracked, computed by diffing working tree ↔ index ↔
+HEAD), `commit`, `log` (parent-chain walk), `branch`, `checkout` (rewrites the
+working tree from a commit's tree and attaches or detaches HEAD), `cat-file`,
+`ls-tree`, `write-tree`, and an LCS line `diff`. Two things are deliberately
+simplified and **neither touches object identity**: loose objects are stored
+uncompressed (no DEFLATE), and the index is a small text file rather than git's
+binary one — the hashing and tree encoding, the parts that *define a commit's
+identity*, are authentic. The core talks to a pluggable filesystem, so the same
+code drives an in-memory tree in the browser/tests and Node's `fs` in the CLI.
+It ships a DOM/IO-free core, a **90-assertion** suite — SHA-1 KATs,
+git-identical blob/tree/commit IDs, the VCS workflow, and a **live differential
+test that shells out to the real `git` binary and diffs `write-tree` /
+`hash-object`** — a full Node CLI (`--demo` plus every command), a
+self-contained browser playground (a working-tree editor + a `twig` terminal + a
+live repo-state panel), and a **Playwright e2e** (28 checks). Lives in
+[`projects/phase4-build-your-own-x/git`](./projects/phase4-build-your-own-x/git/).
 The next run continues down build-your-own-x from the next buildable-to-bar
 category (candidates in the same vanilla, dependency-free, headless-verifiable
-spirit: a command-line-tool / arg-parsing framework, or a from-scratch date/time
-or URL parser).
+spirit: a command-line-tool / arg-parsing framework, a from-scratch date/time or
+URL parser, or a small key-value **database** with its own on-disk format).
 
 ## Projects built so far
 
@@ -2371,6 +2401,7 @@ or URL parser).
 | 185 | [Mica — a tiny language (lexer + Pratt parser + tree-walking interpreter)](./projects/phase4-build-your-own-x/mini-lang/) | Programming Language · Source 4 | 2026-12-19 |
 | 186 | [Pop — a 2D physics engine (SAT collision + impulse solver, deterministic)](./projects/phase4-build-your-own-x/physics-engine/) | Physics Engine · Source 4 | 2026-12-21 |
 | 187 | [Sprig — a tiny Lisp (reader + cons cells + evaluator, proper tail calls, macros)](./projects/phase4-build-your-own-x/lisp/) | Lisp Interpreter · Source 4 | 2026-12-22 |
+| 188 | [Twig — a tiny git (SHA-1 from scratch + content-addressable store, object IDs byte-identical to real git)](./projects/phase4-build-your-own-x/git/) | Git · Source 4 | 2026-12-23 |
 
 ## Repository layout
 
