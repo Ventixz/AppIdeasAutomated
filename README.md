@@ -83,7 +83,8 @@ framework, or an external account that can't be verified headless here.
 | JSON Parser | ✅ **1 / 1** — a from-scratch JSON parser & serializer, precise errors, RFC 6901 pointers (2026-12-18) |
 | Programming Language | ✅ **1 / 1** — **Mica**, a small language: lexer + Pratt parser + tree-walking interpreter, real closures, no `eval` (2026-12-19) |
 | Physics Engine | ✅ **1 / 1** — **Pop**, a 2D rigid-body engine: SAT collision + impulse solver with friction & restitution, deterministic, no deps (2026-12-21) |
-| Lisp Interpreter | 🔨 **1 / …** — **Sprig**, a tiny Lisp: reader + cons cells + evaluator with real closures, proper tail calls, quasiquote & macros, no `eval` (2026-12-22) |
+| Lisp Interpreter | ✅ **1 / 1** — **Sprig**, a tiny Lisp: reader + cons cells + evaluator with real closures, proper tail calls, quasiquote & macros, no `eval` (2026-12-22) |
+| Search Engine | ✅ **1 / 1** — **Lume**, a full-text search engine: Porter stemmer + positional inverted index + BM25 ranking + a hand-written boolean/phrase/field/prefix query parser, no deps (2026-12-24) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -2175,6 +2176,39 @@ one-liners / `--demo` / `--tokens` / `--read` / a balanced-paren REPL), a
 self-contained browser playground (editor + a live REPL that shares state), and
 a **Playwright e2e** (22 checks driving the playground). Lives in
 [`projects/phase4-build-your-own-x/lisp`](./projects/phase4-build-your-own-x/lisp/).
+
+**2026-12-24 — Search Engine (Day 188).** The next buildable-to-bar category of
+build-your-own-x is **Build your own Search Engine**. Most tutorials in it stop
+at `text.includes(query)` or a `Map<word, docs>` with no ranking; the routine
+built **Lume** to the usual bar instead — a small but real full-text search
+engine with **no dependencies, no `eval`, and no `new Function`**, where every
+stage of a real search pipeline is written by hand. A text **analyzer** runs a
+Unicode-aware tokenizer (keeping char offsets for snippets), lowercasing,
+optional stopword removal, and a **faithful Porter (1980) stemmer** — all steps
+1a–5b with longest-matching-suffix-per-step semantics, so `connect` /
+`connected` / `connecting` / `connection` collapse to one stem (the stemmer is
+tested against Porter's own published word→stem pairs, and the suite caught that
+several famous examples in the paper are *intermediate* step outputs, not final
+stems — e.g. `relational` passes through `relate` but ends at `relat`). Tokens
+feed a **positional inverted index** (`term → {df, docs: id → {tf, positions}}`)
+with per-document field ranges, incremental `add`/`remove`/`update`, and `avgdl`
+bookkeeping. Queries are **lexed and parsed by hand** into an AST that supports
+boolean `AND`/`OR`/`NOT` (plus `-` exclusion, which acts as a must-not filter
+even under a default-OR), parentheses, `"phrases"` (matched **positionally** —
+adjacent and in order), `field:` scopes, and `prefix*` wildcards, then evaluated
+as real **set algebra**. Matches are ranked by **Okapi BM25** (the Lucene-family
+formula, with configurable `k1`/`b`), so a document *about* a term outranks one
+that merely mentions it and rarer terms weigh more, and results come back with
+windowed, `<mark>`-highlighted snippets. Because a search engine has no single
+host oracle, the **84-assertion** suite leans on three anchors: the stemmer
+against Porter's pairs, **exact postings and BM25 arithmetic computed by hand**,
+and **known-answer corpora** where the right ranked order is obvious. It ships a
+DOM/IO-free core (CommonJS + `window.Lume`), a CLI (`--demo` / `--stem` /
+`--analyze` / `--parse` / index a directory of files then query or open a REPL),
+a self-contained browser playground (editable corpus, live BM25-ranked results, a
+parsed-AST panel, analyzed-term chips, live index stats), and a **Playwright
+e2e** (18 checks driving the playground). Lives in
+[`projects/phase4-build-your-own-x/search-engine`](./projects/phase4-build-your-own-x/search-engine/).
 The next run continues down build-your-own-x from the next buildable-to-bar
 category (candidates in the same vanilla, dependency-free, headless-verifiable
 spirit: a command-line-tool / arg-parsing framework, or a from-scratch date/time
@@ -2371,6 +2405,7 @@ or URL parser).
 | 185 | [Mica — a tiny language (lexer + Pratt parser + tree-walking interpreter)](./projects/phase4-build-your-own-x/mini-lang/) | Programming Language · Source 4 | 2026-12-19 |
 | 186 | [Pop — a 2D physics engine (SAT collision + impulse solver, deterministic)](./projects/phase4-build-your-own-x/physics-engine/) | Physics Engine · Source 4 | 2026-12-21 |
 | 187 | [Sprig — a tiny Lisp (reader + cons cells + evaluator, proper tail calls, macros)](./projects/phase4-build-your-own-x/lisp/) | Lisp Interpreter · Source 4 | 2026-12-22 |
+| 188 | [Lume — a full-text search engine (Porter stemmer + inverted index + BM25 + query parser)](./projects/phase4-build-your-own-x/search-engine/) | Search Engine · Source 4 | 2026-12-24 |
 
 ## Repository layout
 

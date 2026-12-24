@@ -651,6 +651,38 @@ playground (editor + a live REPL that shares state), and a **Playwright e2e**
 (22 checks). Lives in
 [`projects/phase4-build-your-own-x/lisp`](./projects/phase4-build-your-own-x/lisp/).
 
+### Search Engine
+
+Unlocked 2026-12-24. Source: the **Build your own Search Engine** category of
+build-your-own-x.
+
+- [x] Lume — a full-text search engine (Porter stemmer + inverted index + BM25 + query parser) — 2026-12-24
+
+Most "build your own search" tutorials stop at `text.includes(query)` or a
+`Map<word, docs>` with no ranking. This routine built the category to its usual
+bar instead: **Lume**, a small but real full-text search engine with **no
+dependencies, no `eval`, no `new Function`**. The pipeline is the real one: a
+text **analyzer** with a **faithful Porter (1980) stemmer** (all steps 1a–5b,
+longest-matching-suffix-per-step, verified against Porter's own published
+word→stem pairs) feeds a **positional inverted index** (`term → {df, docs: id →
+{tf, positions}}`, with per-document field ranges, incremental add/remove/update,
+and `avgdl` bookkeeping); queries are **lexed and parsed by hand** into an AST
+supporting boolean `AND`/`OR`/`NOT` (and `-` exclusion as a must-not filter),
+parentheses, `"phrases"` (matched positionally — adjacent and in order),
+`field:` scopes, and `prefix*` wildcards; and matches are **ranked by Okapi
+BM25** (configurable `k1`/`b`, so a doc *about* a term outranks one that merely
+mentions it, and rarer terms weigh more). Results come back with **windowed,
+`<mark>`-highlighted snippets**. Because a search engine has no single host
+oracle, the **84-assertion** suite leans on three anchors — the stemmer against
+Porter's published pairs, **exact postings and BM25 arithmetic computed by hand**
+in the test, and **known-answer corpora** where the right ranked order is
+obvious. It ships a DOM/IO-free core (CommonJS + `window.Lume`), a CLI (`--demo` /
+`--stem` / `--analyze` / `--parse` / index a dir of files + query or REPL), a
+self-contained browser playground (editable corpus, live ranked results, a parsed
+-AST panel, analyzed-term chips, live index stats), and a **Playwright e2e**
+(18 checks driving the playground). Lives in
+[`projects/phase4-build-your-own-x/search-engine`](./projects/phase4-build-your-own-x/search-engine/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
 dependency-free, headless-verifiable spirit: a command-line-tool / arg-parsing
