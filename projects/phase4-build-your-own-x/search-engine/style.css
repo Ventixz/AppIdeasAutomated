@@ -1,0 +1,92 @@
+:root {
+  --bg: #0e1116;
+  --panel: #161b22;
+  --panel-2: #1c232d;
+  --border: #2a333f;
+  --text: #e6edf3;
+  --muted: #9aa7b4;
+  --accent: #58a6ff;
+  --accent-2: #3fb950;
+  --mark-bg: #b8860055;
+  --mark-fg: #ffd866;
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: radial-gradient(1200px 600px at 80% -10%, #16202c 0%, var(--bg) 55%);
+  color: var(--text);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+}
+header {
+  padding: 28px 28px 10px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+h1 { margin: 0; font-size: 30px; letter-spacing: -0.5px; }
+h1 .sub { font-size: 15px; font-weight: 500; color: var(--muted); margin-left: 10px; letter-spacing: 0; }
+.tag { color: var(--muted); margin: 6px 0 0; max-width: 820px; }
+.tag code { background: var(--panel-2); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+
+main { max-width: 1120px; margin: 0 auto; padding: 8px 28px 40px; }
+
+.searchbar { position: sticky; top: 0; z-index: 5; padding: 14px 0; background: linear-gradient(var(--bg), var(--bg) 70%, transparent); }
+#q {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 17px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+}
+#q:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #58a6ff33; }
+.opts { display: flex; gap: 18px; margin-top: 10px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+.opts label { cursor: pointer; user-select: none; }
+
+.columns { display: grid; grid-template-columns: 1fr 320px; gap: 22px; align-items: start; }
+@media (max-width: 860px) { .columns { grid-template-columns: 1fr; } }
+
+.meta { color: var(--muted); font-size: 13px; margin: 2px 0 10px; min-height: 18px; }
+ol#results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.hit {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.hit .title { font-size: 16px; font-weight: 600; color: var(--accent); }
+.hit .score { float: right; font-size: 12px; color: var(--accent-2); font-variant-numeric: tabular-nums; background: #1f2d22; padding: 2px 8px; border-radius: 20px; }
+.hit .snippet { color: #c9d4df; margin-top: 6px; font-size: 14px; }
+.hit .idline { color: var(--muted); font-size: 12px; margin-top: 6px; }
+mark { background: var(--mark-bg); color: var(--mark-fg); border-radius: 3px; padding: 0 2px; }
+.empty { color: var(--muted); padding: 16px 0; }
+
+.side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 104px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+.card h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 13px; }
+.stats b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.ast { margin: 0; font-size: 12px; color: #c9d4df; max-height: 240px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+.qterms { font-size: 13px; display: flex; gap: 6px; flex-wrap: wrap; }
+.qterms .chip { background: var(--panel-2); border: 1px solid var(--border); border-radius: 20px; padding: 1px 9px; color: var(--mark-fg); }
+
+.corpus { margin-top: 26px; }
+.corpus-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.corpus-head h2 { margin: 0; font-size: 16px; }
+.corpus-head .hint { color: var(--muted); font-size: 12px; flex: 1; }
+#reindex { background: var(--accent); color: #04121f; border: 0; padding: 7px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+#reindex:hover { filter: brightness(1.08); }
+#docs {
+  width: 100%; height: 240px; margin-top: 10px;
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px 14px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  resize: vertical; outline: none;
+}
+#docs:focus { border-color: var(--accent); }
+
+footer { max-width: 1120px; margin: 0 auto; padding: 10px 28px 40px; color: var(--muted); font-size: 13px; }
+footer a { color: var(--accent); }

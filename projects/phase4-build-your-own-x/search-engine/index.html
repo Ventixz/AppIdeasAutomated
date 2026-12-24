@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lume — a from-scratch search engine</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>Lume <span class="sub">a search engine, from scratch</span></h1>
+  <p class="tag">Analyzer (Porter stemmer) · positional inverted index · BM25 ranking · a real boolean / phrase / field / prefix query parser. No dependencies, no <code>eval</code>.</p>
+</header>
+
+<main>
+  <section class="searchbar">
+    <input id="q" type="search" placeholder='try:  memory safety  ·  rust OR go  ·  "garbage collector"  ·  title:python  ·  alloc*  ·  safe -python' autocomplete="off" />
+    <div class="opts">
+      <label><input type="checkbox" id="opt-stem" checked /> stemming</label>
+      <label><input type="checkbox" id="opt-stop" checked /> stopwords</label>
+      <label><input type="checkbox" id="opt-and" /> default AND</label>
+    </div>
+  </section>
+
+  <div class="columns">
+    <section class="results-col">
+      <div id="meta" class="meta"></div>
+      <ol id="results"></ol>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <h2>Index</h2>
+        <div id="stats" class="stats"></div>
+      </div>
+      <div class="card">
+        <h2>Parsed query</h2>
+        <pre id="ast" class="ast">—</pre>
+      </div>
+      <div class="card">
+        <h2>Query terms (analyzed)</h2>
+        <div id="qterms" class="qterms">—</div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="corpus">
+    <div class="corpus-head">
+      <h2>Corpus</h2>
+      <span class="hint">One document per block. First line = title, the rest = body. Blank line separates documents.</span>
+      <button id="reindex">Re-index</button>
+    </div>
+    <textarea id="docs" spellcheck="false"></textarea>
+  </section>
+</main>
+
+<footer>
+  <p>Part of <a href="https://github.com/Ventixz/AppIdeasAutomated">AppIdeasAutomated</a> · Source 4 (build-your-own-x) · the Search Engine category. An automated Claude Code routine.</p>
+</footer>
+
+<script src="lume-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
