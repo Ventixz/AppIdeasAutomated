@@ -683,7 +683,45 @@ self-contained browser playground (editable corpus, live ranked results, a parse
 (18 checks driving the playground). Lives in
 [`projects/phase4-build-your-own-x/search-engine`](./projects/phase4-build-your-own-x/search-engine/).
 
+### Emulator / Virtual Machine
+
+Unlocked 2026-12-25. Source: the **Build your own Emulator / Virtual Machine**
+category of build-your-own-x.
+
+- [x] Blip — a CHIP-8 emulator (all 35 opcodes + assembler + disassembler) — 2026-12-25
+
+The single most canonical "build your own emulator" project — CHIP-8 is the
+interpreted 8-bit virtual machine from the 1970s (the COSMAC VIP) that everyone
+cuts their emulator teeth on. Most tutorials stop at a dozen opcodes; this
+routine built **Blip** to the usual bar instead: a small but **complete**
+emulator with **no dependencies, no `eval`, no `new Function`**. A
+fetch/decode/execute core runs **all 35 opcodes**, decoding on the top nibble —
+including the subtle ones the tutorials skip: `8XY4` carry and `8XY5/8XY7`
+borrow (`VF` = *not*-borrow), the **`VF`-as-destination** edge case (when the
+result register *is* `VF`, the flag wins, not the arithmetic result — matching
+real hardware), `DXYN` **XOR sprite drawing** with the collision flag and edge
+clipping, `FX33` **BCD** decode, `FX29` **hex-font** lookup, and `FX0A`
+**blocking** on a key press. The 4&nbsp;KB memory map (font at `0x050`, program
+at `0x200`), 16 registers + `I`, the call stack, and the **60&nbsp;Hz delay/sound
+timers** are all modelled, and the famous interpreter **"quirks"** (shift,
+load/store, jump, `FX1E` overflow) are made **switchable** so Blip can emulate
+either the original VIP or the later CHIP-48/SCHIP behaviour. It ships with a
+hand-written **two-pass assembler** (labels, `.org`, `.db`, every standard
+mnemonic) and a **disassembler**, so programs are written in readable mnemonics
+and round-trip back. Because a CPU emulator has an unusually clean oracle — every
+opcode is precisely specified — the **105-assertion** suite computes the expected
+register/memory/display state **by hand** per instruction, checks the assembler's
+**exact bytes** for all 35 mnemonic forms, round-trips the disassembler, and runs
+**known-answer programs** (a loop summing 1..10 to 55; a BCD render of 137). It
+ships a DOM/IO-free core (CommonJS + `window.Blip`), a headless CLI
+(`--demo` / `--run` a ROM / `--asm` / `--dis` / `--trace`), a self-contained
+**canvas playground** (scaled 64×32 display, a clickable + keyboard hex keypad,
+an assembler editor with six example programs — a bouncing ball, keypad echo,
+BCD/font render, a counter, random snow — and live register/disassembly panels),
+and a **Playwright e2e** (18 checks driving the playground). Lives in
+[`projects/phase4-build-your-own-x/chip8`](./projects/phase4-build-your-own-x/chip8/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
-dependency-free, headless-verifiable spirit: a command-line-tool / arg-parsing
-framework, or a from-scratch date/time or URL parser).
+dependency-free, headless-verifiable spirit: a from-scratch command-line /
+arg-parsing framework, or a date/time or URL parser).

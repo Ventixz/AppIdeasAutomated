@@ -85,6 +85,7 @@ framework, or an external account that can't be verified headless here.
 | Physics Engine | ✅ **1 / 1** — **Pop**, a 2D rigid-body engine: SAT collision + impulse solver with friction & restitution, deterministic, no deps (2026-12-21) |
 | Lisp Interpreter | ✅ **1 / 1** — **Sprig**, a tiny Lisp: reader + cons cells + evaluator with real closures, proper tail calls, quasiquote & macros, no `eval` (2026-12-22) |
 | Search Engine | ✅ **1 / 1** — **Lume**, a full-text search engine: Porter stemmer + positional inverted index + BM25 ranking + a hand-written boolean/phrase/field/prefix query parser, no deps (2026-12-24) |
+| Emulator / VM | ✅ **1 / 1** — **Blip**, a CHIP-8 emulator: all 35 opcodes (XOR sprites + collision, BCD, font, timers, switchable quirks) + a two-pass assembler & disassembler, no deps (2026-12-25) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -2209,10 +2210,39 @@ a self-contained browser playground (editable corpus, live BM25-ranked results, 
 parsed-AST panel, analyzed-term chips, live index stats), and a **Playwright
 e2e** (18 checks driving the playground). Lives in
 [`projects/phase4-build-your-own-x/search-engine`](./projects/phase4-build-your-own-x/search-engine/).
+
+**2026-12-25 — Emulator / Virtual Machine (Day 189).** The next buildable-to-bar
+category of build-your-own-x is **Build your own Emulator / Virtual Machine** —
+and its canonical entry is **CHIP-8**, the interpreted 8-bit VM from the 1970s
+(the COSMAC VIP) that everyone cuts their emulator teeth on. Most tutorials in it
+implement a dozen opcodes and call it done; this routine built **Blip** to the
+usual bar instead — a small but **complete** emulator with **no dependencies, no
+`eval`, no `new Function`**. A fetch/decode/execute core runs **all 35 opcodes**
+(decoding on the top nibble), including the subtle ones tutorials skip: `8XY4`
+carry and `8XY5/8XY7` borrow (`VF` = *not*-borrow), the **`VF`-as-destination**
+edge case (the flag wins over the arithmetic result, as on real hardware),
+`DXYN` **XOR sprite drawing** with a collision flag and edge clipping, `FX33`
+**BCD**, `FX29` **font** lookup, and `FX0A` **blocking** on a key. The 4&nbsp;KB
+memory map, 16 registers + `I`, the call stack, and the **60&nbsp;Hz
+delay/sound timers** are modelled, and the famous interpreter **"quirks"**
+(shift, load/store, jump, `FX1E`) are **switchable** to match either the
+original VIP or CHIP-48/SCHIP. It ships a hand-written **two-pass assembler**
+(labels, `.org`, `.db`, every standard mnemonic) and a **disassembler** that
+round-trips. A CPU emulator has an unusually clean oracle — the opcodes are
+exactly specified — so the **105-assertion** suite computes expected
+register/memory/display state **by hand** per instruction, checks the
+assembler's **exact bytes** for all 35 mnemonic forms, round-trips the
+disassembler, and runs **known-answer programs** (a loop summing 1..10 to 55; a
+BCD render of 137). It ships a DOM/IO-free core (CommonJS + `window.Blip`), a
+headless CLI (`--demo` / `--run` a ROM / `--asm` / `--dis` / `--trace`), a
+self-contained **canvas playground** (a scaled 64×32 display, a clickable +
+keyboard hex keypad, an assembler editor with six example programs, and live
+register/disassembly panels), and a **Playwright e2e** (18 checks). Lives in
+[`projects/phase4-build-your-own-x/chip8`](./projects/phase4-build-your-own-x/chip8/).
 The next run continues down build-your-own-x from the next buildable-to-bar
 category (candidates in the same vanilla, dependency-free, headless-verifiable
-spirit: a command-line-tool / arg-parsing framework, or a from-scratch date/time
-or URL parser).
+spirit: a from-scratch command-line / arg-parsing framework, or a date/time or
+URL parser).
 
 ## Projects built so far
 
@@ -2406,6 +2436,7 @@ or URL parser).
 | 186 | [Pop — a 2D physics engine (SAT collision + impulse solver, deterministic)](./projects/phase4-build-your-own-x/physics-engine/) | Physics Engine · Source 4 | 2026-12-21 |
 | 187 | [Sprig — a tiny Lisp (reader + cons cells + evaluator, proper tail calls, macros)](./projects/phase4-build-your-own-x/lisp/) | Lisp Interpreter · Source 4 | 2026-12-22 |
 | 188 | [Lume — a full-text search engine (Porter stemmer + inverted index + BM25 + query parser)](./projects/phase4-build-your-own-x/search-engine/) | Search Engine · Source 4 | 2026-12-24 |
+| 189 | [Blip — a CHIP-8 emulator (all 35 opcodes + two-pass assembler + disassembler)](./projects/phase4-build-your-own-x/chip8/) | Emulator / VM · Source 4 | 2026-12-25 |
 
 ## Repository layout
 
@@ -2527,6 +2558,7 @@ projects/
     json-parser/              # a from-scratch JSON parser & serializer that NEVER calls JSON.parse/JSON.stringify/eval: a lexer emitting positioned tokens (strings w/ all escapes + \uXXXX surrogate pairs, the full RFC 8259 number grammar, true/false/null), a recursive-descent parser (parseValue/parseObject/parseArray mirroring the grammar) into JS values, strict rejection of trailing commas/leading zeros/.5/unquoted keys/single quotes/NaN/comments/raw control chars/trailing garbage, and the standard reviver; a serializer reimplementing ECMA-262 SerializeJSONProperty (toJSON hooks, function/allowlist replacer, numeric-or-string indent, undefined→gap-vs-null, non-finite→null, cycle detection, a sortKeys canonical mode); PRECISE parse errors (1-based line/column + caret) and an RFC 6901 JSON Pointer resolver; one DOM/IO-free core (CommonJS + window.JSONEngine) behind a browser playground (live format/minify/sort, error caret, pointer resolver) + a jq-lite Node CLI + 170 unit assertions incl. DIFFERENTIAL tests vs the host JSON and a 300-case fuzz requiring byte-for-byte agreement + a Playwright e2e (18 checks driving the playground)
     mini-lang/                # Mica — a small dynamically-typed programming LANGUAGE from scratch, NO eval/new Function/deps: a hand-written lexer (positioned tokens, # // /* */ comments, string escapes incl \u), a PRATT precedence-climbing parser (statements by recursive descent, expressions by binding power — one line of precedence table, not one rule per level) → a tagged-object AST, and a TREE-WALKING interpreter over a parent-linked Environment chain so functions are real lexical CLOSURES (a makeCounter() keeps private mutable state; two counters are provably independent — asserted); numbers/strings/bools/nil/arrays/first-class fns, let + assignment (= and += -= *= /=), if/else + while + C-style for + break/continue + return, short-circuiting &&/|| that return operands, deep array ==, negative indexing + index assignment, recursion w/ call-site arity checks; return/break/continue are thrown SIGNALS caught in the evaluator (keeps expression eval clean), a step-limit guard stops while(true){}, and every stage emits a caret-annotated MicaError (line+column); builtins print/len/push/pop/str/num/type/floor/ceil/round/abs/sqrt/min/max/upper/lower/split/join/slice/range/clock; one DOM/IO-free core (CommonJS + window.Mica) behind a browser playground (editor + runnable examples + error caret) + a Node CLI (file / -e / --demo / --tokens / --ast / REPL) + 128 unit assertions (incl. whole programs: FizzBuzz, a map/filter/reduce written IN Mica, a memoized fib) + a Playwright e2e (25 checks driving the playground)
     physics-engine/           # Pop — a 2D rigid-body PHYSICS ENGINE from scratch, NO deps/DOM-in-core/game library, just linear algebra: Vec2/Mat2 primitives; two convex shapes (Circle, convex Polygon, Box helper) whose mass/centre-of-mass/MOMENT OF INERTIA are DERIVED from geometry+density (solid disk ½mr²; a polygon integrates area/centroid/second-moment over its edges and recenters on its centroid — a box lands on the textbook m(w²+h²)/12, asserted); collision DETECTION via the SEPARATING AXIS THEOREM giving a contact manifold (normal + penetration + up to 2 points) for circle/circle, circle/polygon and polygon/polygon (reference/incident-face Sutherland–Hodgman clipping) behind a cheap AABB broadphase; collision RESOLUTION by SEQUENTIAL IMPULSES — mixed restitution, COULOMB friction (static+dynamic), full angular terms at the contacts, a resting-contact restitution cut-off (no jitter), Baumgarte positional correction w/ slop; a World stepping with semi-implicit (symplectic) Euler that is DETERMINISTIC (identical inputs → bit-identical state, asserted); no host oracle so tests assert PHYSICAL INVARIANTS (exact geometry, momentum conservation, no-energy-created ceiling for elastic hits, bounce height ordered by restitution, friction decelerates a slide, towers/pyramids stay standing, dropped balls rest ON the surface, deep overlaps relax not NaN); one DOM/IO-free core (CommonJS + window.Physics) behind a canvas playground (box tower / pyramid / bouncing balls / elastic pair / mixed rain, click-to-spawn, live contact points + normals) + a Node CLI (--demo / --scene / --steps / --trace / --json / --verify) + 67 unit assertions + a Playwright e2e (20 checks driving the canvas)
+    chip8/                    # Blip — a CHIP-8 EMULATOR / virtual machine from scratch, NO deps/eval/new Function: a fetch-decode-execute core running ALL 35 opcodes (decode on the top nibble) incl. the subtle ones tutorials skip — 8XY4 carry + 8XY5/8XY7 borrow (VF = not-borrow), the VF-AS-DESTINATION edge case (the flag wins over the arithmetic result, as on real hardware), DXYN XOR sprite draw w/ a collision flag + edge clipping, FX33 BCD, FX29 hex-font lookup, FX0A BLOCKING on a key; the 4 KB memory map (font @0x050, program @0x200), 16 registers + I, the call stack, and the 60 Hz delay/sound timers are modelled, and the famous interpreter QUIRKS (shift, load/store, jump, FX1E overflow) are SWITCHABLE to match either the original COSMAC VIP or CHIP-48/SCHIP; ships a hand-written TWO-PASS ASSEMBLER (labels, .org, .db, every standard mnemonic) + a disassembler that round-trips; a CPU emulator has a clean oracle (opcodes are exactly specified) so 105 unit assertions compute expected register/memory/display state BY HAND per instruction, check the assembler's EXACT bytes for all 35 mnemonic forms, round-trip the disassembler, and run known-answer programs (a loop summing 1..10 to 55; a BCD render of 137); one DOM/IO-free core (CommonJS + window.Blip) behind a canvas playground (scaled 64×32 display, clickable + keyboard hex keypad, an assembler editor w/ six example programs, live register/disassembly panels) + a Node CLI (--demo / --run a ROM / --asm / --dis / --trace) + a Playwright e2e (18 checks driving the playground)
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```
