@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blip — a CHIP-8 emulator from scratch</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Blip <span class="sub">a CHIP-8 emulator, from scratch</span></h1>
+  <p class="tag">A 1970s 8-bit virtual machine — 35 opcodes, 4&nbsp;KB RAM, 16 registers, a 64×32
+  display and a 16-key hex keypad — emulated in dependency-free JavaScript, with a built-in
+  assembler. Part of <a href="https://github.com/Ventixz/AppIdeasAutomated">AppIdeasAutomated</a>.</p>
+</header>
+
+<main>
+  <section class="screen-col">
+    <div class="screen-wrap">
+      <canvas id="screen" width="640" height="320"></canvas>
+      <div id="beep" class="beep" title="sound timer active">♪</div>
+    </div>
+
+    <div class="controls">
+      <button id="btn-run">▶ Run</button>
+      <button id="btn-pause">⏸ Pause</button>
+      <button id="btn-step">⤼ Step</button>
+      <button id="btn-reset">⟲ Reset</button>
+      <label class="speed">Speed
+        <input id="speed" type="range" min="1" max="60" value="12">
+        <span id="speed-val">12</span>/frame
+      </label>
+    </div>
+
+    <div class="keypad" id="keypad" title="COSMAC VIP keypad — click or use your keyboard (1234/QWER/ASDF/ZXCV)">
+      <!-- buttons injected by script -->
+    </div>
+
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="editor-col">
+    <label class="lbl" for="examples">Example program</label>
+    <select id="examples"></select>
+
+    <label class="lbl" for="src">CHIP-8 assembly</label>
+    <textarea id="src" spellcheck="false" rows="16"></textarea>
+    <div class="asm-controls">
+      <button id="btn-assemble">⚙ Assemble &amp; Run</button>
+      <span id="asm-msg" class="asm-msg"></span>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <h3>Registers</h3>
+        <div id="regs" class="regs"></div>
+      </div>
+      <div class="panel">
+        <h3>Disassembly <span class="hint">(near PC)</span></h3>
+        <pre id="disasm" class="disasm"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>XOR sprite drawing, collision in <code>VF</code>, BCD, the hex font, delay/sound timers,
+  and the classic "quirks" (shift, load/store, jump) are all here. Read the
+  <a href="README.md">README</a> or run <code>node tests.js</code> (105 assertions) and
+  <code>node e2e.js</code>.</p>
+</footer>
+
+<script src="blip-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
