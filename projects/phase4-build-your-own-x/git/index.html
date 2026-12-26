@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Twig — a content-addressable VCS from scratch</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>Twig <span class="sub">a content-addressable VCS, from scratch</span></h1>
+  <p class="tagline">
+    Every file, directory snapshot and revision is stored under the SHA-1 of its
+    bytes — exactly like git. The ids below are <strong>real git object ids</strong>.
+  </p>
+</header>
+
+<section id="anchors" class="panel">
+  <h2>Published git anchors <span id="anchor-badge" class="badge">checking…</span></h2>
+  <p class="hint">Twig frames objects as <code>"&lt;type&gt; &lt;len&gt;\0&lt;content&gt;"</code> and hashes
+     them with its own SHA-1, so it reproduces git's famous ids bit-for-bit:</p>
+  <table id="anchor-table"><tbody></tbody></table>
+</section>
+
+<main>
+  <section class="panel" id="work-panel">
+    <h2>Working directory</h2>
+    <div id="files"></div>
+    <div class="row">
+      <input id="new-name" placeholder="new/file.txt" />
+      <button id="add-file">+ file</button>
+      <button id="stage-all" class="primary">git add .</button>
+    </div>
+    <div id="work-msg" class="msg"></div>
+  </section>
+
+  <section class="panel" id="commit-panel">
+    <h2>Commit</h2>
+    <div class="row">
+      <input id="commit-msg" placeholder="commit message" value="update files" />
+      <button id="commit-btn" class="primary">git commit</button>
+    </div>
+    <div class="row">
+      <input id="branch-name" placeholder="branch name" />
+      <button id="branch-btn">git branch</button>
+      <select id="checkout-sel"></select>
+      <button id="checkout-btn">checkout</button>
+    </div>
+    <div class="row">
+      <select id="merge-sel"></select>
+      <button id="merge-btn">git merge</button>
+    </div>
+    <div id="commit-out" class="msg"></div>
+  </section>
+
+  <section class="panel" id="status-panel">
+    <h2>Status <span id="branch-pill" class="pill"></span></h2>
+    <pre id="status"></pre>
+  </section>
+
+  <section class="panel" id="log-panel">
+    <h2>Commit graph</h2>
+    <div id="log"></div>
+  </section>
+
+  <section class="panel wide" id="store-panel">
+    <h2>Object store <span id="obj-count" class="pill"></span></h2>
+    <p class="hint">Click an object to inspect it (like <code>git cat-file -p</code>).</p>
+    <div id="objects"></div>
+    <pre id="catfile" class="catfile"></pre>
+  </section>
+</main>
+
+<footer>
+  Part of <a href="https://github.com/Ventixz/AppIdeasAutomated">AppIdeasAutomated</a>
+  — an automated Claude Code routine that builds one project a day.
+</footer>
+
+<script src="twig-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

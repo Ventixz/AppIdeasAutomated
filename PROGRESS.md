@@ -721,7 +721,48 @@ BCD/font render, a counter, random snow — and live register/disassembly panels
 and a **Playwright e2e** (18 checks driving the playground). Lives in
 [`projects/phase4-build-your-own-x/chip8`](./projects/phase4-build-your-own-x/chip8/).
 
+### Version Control System
+
+Unlocked 2026-12-26. Source: the **Build your own Git** category of
+build-your-own-x.
+
+- [x] Twig — a content-addressable VCS (from-scratch SHA-1 + git object store + branches + merge + diff) — 2026-12-26
+
+"Build your own git" is one of the single most canonical build-your-own-x
+entries, and it has an unusually clean oracle: git objects are **content-
+addressed**, so the "right answer" to every object is a **published SHA-1 hash**.
+Most tutorials stop at a key→value blob store; this routine built **Twig** to the
+usual bar instead — a small but faithful reimplementation of git's core with
+**no dependencies, no `eval`, no `new Function`**. A from-scratch **SHA-1**
+(FIPS 180-4: the 512-bit block compression, the 80-round schedule, length
+padding across the block boundary) feeds git's **exact object framing**
+(`"<type> <len>\0<content>"`), so Twig's object ids *are* real git ids. It
+reproduces the **entire Pro Git "Git Objects" chapter bit-for-bit** — the empty
+blob (`e69de29b…`), the `"version 1\n"` / `"version 2\n"` / `"new file\n"` blobs,
+and the two trees they build (`d8329fc1…`, `0155eb42…`) — plus the universally-
+known empty-tree id (`4b825dc6…`). On top of the store sit **trees** nested from
+`a/b/c.txt` paths with git's exact entry **sort rule** (a directory sorts as if
+its name ended in `/`, so tree ids match), **commits** and the **DAG** (parent
+links, a `log` ancestry walk, **merge-base**/lowest-common-ancestor, fast-forward
+detection), **refs/branches** with a symbolic or detached `HEAD`, a staging
+**index**, an LCS line **diff**, and a **three-way merge** that combines disjoint
+file changes and falls back to a per-file `diff3`-style content merge, writing
+real `<<<<<<<`/`=======`/`>>>>>>>` conflict markers. Because the oracle is
+published hashes, the **94-assertion** suite anchors on git's own documented ids,
+NIST SHA-1 vectors (including the one-/two-block padding boundary), and hand-
+computed diff/merge/ancestry results. It ships a DOM/IO-free core (CommonJS +
+`window.Twig`), a headless CLI (`init` / `hash-object` / `add` / `commit` / `log`
+/ `status` / `cat-file` / `ls-tree` / `branch` / `checkout` / `diff` / `merge`,
+with a `--demo` that reproduces the Pro Git ids), a self-contained **browser
+playground** (edit files and watch their blob ids update live, add/commit, create
+and checkout branches that restore the working tree, merge with conflict markers,
+click objects to `cat-file` them, and a commit graph with HEAD highlighted, over
+a live "matches real git" anchor badge), and a **Playwright e2e** (21 checks
+driving the playground). Lives in
+[`projects/phase4-build-your-own-x/git`](./projects/phase4-build-your-own-x/git/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
 dependency-free, headless-verifiable spirit: a from-scratch command-line /
-arg-parsing framework, or a date/time or URL parser).
+arg-parsing framework, a date/time or URL parser, or a **key-value store /
+mini-database** with an on-disk log + index).
