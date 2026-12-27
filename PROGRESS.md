@@ -761,8 +761,49 @@ a live "matches real git" anchor badge), and a **Playwright e2e** (21 checks
 driving the playground). Lives in
 [`projects/phase4-build-your-own-x/git`](./projects/phase4-build-your-own-x/git/).
 
+### Database / Key-Value Store
+
+Unlocked 2026-12-27. Source: the **Build your own Database** category of
+build-your-own-x.
+
+- [x] Cask — a log-structured key-value store (from-scratch CRC32 + append-only log + rebuildable index + compaction) — 2026-12-27
+
+Most "build your own database" tutorials stop at a `Map` with a save/load button.
+This routine built the category to its usual bar instead: **Cask**, a small but
+faithful re-implementation of the **Bitcask** storage model (Riak's engine) with
+**no dependencies, no `eval`, no `new Function`, and no filesystem in the core**.
+Writes are single **appends** to a log of length-prefixed, **CRC-checked**
+records (a from-scratch CRC32, IEEE 802.3, verified against the published
+`0xCBF43926` check value); reads go through an in-memory **hash index** (keydir:
+`key → {segment, offset, size}`) for O(1) lookups. The crucial Bitcask property
+is that the index is **never persisted** — it is **rebuilt by scanning the log on
+open**, which is what makes the store crash-safe: whatever durably reached the
+log is recovered, a write a crash cut off mid-append (a *torn* trailing record)
+is dropped cleanly, and a CRC mismatch mid-log is flagged as corruption. An
+overwrite or delete never erases anything — it appends a superseding record (or a
+**tombstone**), and the old bytes become **dead**, which **compaction** (Bitcask's
+"merge") later reclaims by rewriting the log with only the newest live record per
+key. Writes roll over into multiple **segments** past a size threshold, so the
+multi-file behaviour is real. Values are **binary-safe** (raw `Uint8Array`, NULs
+and all). Because a KV store has no single published oracle, the **73-assertion**
+suite runs the store **in lock-step against a reference `Map`** over a 2000-op
+randomized workload (put/overwrite/delete) and asserts agreement at every step,
+plus durability invariants (snapshot→load recovery, torn-tail drop, CRC
+corruption detection), compaction invariants (every live value survives, dead
+space hits zero, no tombstones remain), and the CRC published vector. It ships a
+DOM/IO-free core (CommonJS + `window.Cask`), a headless CLI (`init` / `put` /
+`get` / `del` / `has` / `keys` / `scan` / `stats` / `compact`, with a `--demo`
+that walks writes → dead space → compaction → recovery), a self-contained
+**browser playground** (write/overwrite/delete keys and watch records append to a
+color-coded live/dead/tombstone log, read the newest value, watch a live/dead
+storage bar, click **compact** to reclaim dead space, and **crash & reopen** to
+rebuild the index from the durable log alone), and a **Playwright e2e** (27
+checks driving the playground). Lives in
+[`projects/phase4-build-your-own-x/kv-store`](./projects/phase4-build-your-own-x/kv-store/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
 dependency-free, headless-verifiable spirit: a from-scratch command-line /
-arg-parsing framework, a date/time or URL parser, or a **key-value store /
-mini-database** with an on-disk log + index).
+arg-parsing framework, a date/time or URL parser, a **bytecode VM / stack
+machine**, or a tiny **spreadsheet engine** with a formula parser and dependency
+recalculation).
