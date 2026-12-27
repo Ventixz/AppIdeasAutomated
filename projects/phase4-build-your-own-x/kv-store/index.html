@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cask — a log-structured key-value store from scratch</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>Cask <span class="sub">a log-structured key-value store, from scratch</span></h1>
+  <p class="tagline">
+    Every write is a single <strong>append</strong> to a log; reads go through an
+    in-memory <strong>index</strong> that is rebuilt by scanning the log on open —
+    the <a href="https://riak.com/assets/bitcask-intro.pdf">Bitcask</a> model.
+    Overwrites and deletes never erase anything; they add new records that
+    supersede the old, which <strong>compaction</strong> later reclaims.
+  </p>
+</header>
+
+<main>
+  <section class="panel" id="write-panel">
+    <h2>Write <span class="pill">put / delete append one record</span></h2>
+    <div class="row">
+      <input id="key" placeholder="key" value="user:1" />
+      <input id="val" placeholder="value" value="Ada" />
+    </div>
+    <div class="row">
+      <button id="put-btn" class="primary">put</button>
+      <button id="del-btn">delete key</button>
+      <button id="rand-btn">random writes ×8</button>
+    </div>
+    <div id="write-msg" class="msg"></div>
+
+    <h2 style="margin-top:16px">Read <span class="pill">one index lookup → one slice</span></h2>
+    <div class="row">
+      <input id="get-key" placeholder="key to read" value="user:1" />
+      <button id="get-btn">get</button>
+    </div>
+    <pre id="get-out" class="out">—</pre>
+  </section>
+
+  <section class="panel" id="index-panel">
+    <h2>In-memory index <span id="idx-count" class="pill"></span></h2>
+    <p class="hint">key → the newest record's location. This is <em>not</em> persisted.</p>
+    <table id="index-table"><thead><tr><th>key</th><th>points at</th><th>value</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="panel wide" id="stats-panel">
+    <h2>Storage <span id="stat-pill" class="pill"></span></h2>
+    <div class="bar"><div id="live-bar" class="live"></div><div id="dead-bar" class="dead"></div></div>
+    <div class="legend">
+      <span><i class="sw live"></i> live bytes</span>
+      <span><i class="sw dead"></i> dead bytes (superseded + tombstones)</span>
+      <button id="compact-btn">compact (merge)</button>
+      <button id="recover-btn">crash &amp; reopen</button>
+    </div>
+    <div id="stats-msg" class="msg"></div>
+  </section>
+
+  <section class="panel wide" id="log-panel">
+    <h2>The log <span class="pill">append-only · newest at the bottom</span></h2>
+    <p class="hint">Each row is one framed, CRC-checked record. <span class="tag live">live</span>
+      is the newest value for a key; <span class="tag dead">dead</span> was superseded;
+      <span class="tag tomb">tombstone</span> is a delete marker.</p>
+    <div id="log"></div>
+  </section>
+</main>
+
+<footer>
+  Part of <a href="https://github.com/Ventixz/AppIdeasAutomated">AppIdeasAutomated</a>
+  — an automated Claude Code routine that builds one project a day.
+</footer>
+
+<script src="cask-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
