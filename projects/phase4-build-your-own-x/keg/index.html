@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keg — a log-structured key→value store from scratch</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Keg <span class="sub">a log-structured key→value store, built from scratch</span></h1>
+  <p class="tagline">
+    Keg is a dependency-free reimplementation of the <strong>Bitcask</strong> storage model:
+    every write is <em>appended</em> to one immutable log, and an in-memory hash index (the
+    <strong>keydir</strong>) maps each live key to the exact byte offset of its newest record.
+    Reads are one index hop; writes are a pure append; a crash can only lose the record in
+    flight. Edit the store below and watch the log, the keydir, recovery and compaction react.
+  </p>
+</header>
+
+<section id="anchors">
+  <h2>Integrity oracle <span id="crc-badge" class="badge">checking…</span></h2>
+  <p class="hint">
+    Each record carries a <strong>CRC-32/ISO-HDLC</strong> checksum — the same CRC used by
+    zlib, PNG and Ethernet. Computed live in your browser against the published check vectors;
+    green means the from-scratch CRC matches the constants the rest of the world agrees on.
+  </p>
+  <table id="crc-table"><tbody></tbody></table>
+</section>
+
+<main>
+  <section class="panel">
+    <h2>Write to the store</h2>
+    <p class="hint">A <code>put</code> appends a record and points the keydir at it. A
+      <code>delete</code> appends a tombstone. Last write wins.</p>
+    <div class="row">
+      <input id="key" placeholder="key" autocomplete="off" value="name">
+      <input id="val" placeholder="value" autocomplete="off" value="Ada Lovelace">
+    </div>
+    <div class="row btns">
+      <button id="put-btn" class="primary">put</button>
+      <button id="get-btn">get</button>
+      <button id="del-btn" class="danger">delete</button>
+    </div>
+    <pre id="get-out" class="out">try a put, then a get…</pre>
+    <div class="row btns">
+      <button id="recover-btn">⟳ crash &amp; recover</button>
+      <button id="compact-btn">⌦ compact</button>
+      <button id="reset-btn" class="ghost">reset demo</button>
+    </div>
+    <p id="action-out" class="hint"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Keydir <span class="pill" id="keydir-count">0 keys</span></h2>
+    <p class="hint">The in-memory index: every live key → the byte offset &amp; length of its
+      current value in the log.</p>
+    <table id="keydir"><thead><tr><th>key</th><th>value</th><th>@offset</th><th>len</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="panel wide">
+    <h2>The log <span class="pill" id="log-stats">—</span></h2>
+    <p class="hint">Append-only. <span class="chip live">live</span> = current record,
+      <span class="chip dead">superseded</span> = overwritten garbage,
+      <span class="chip tomb">tombstone</span> = a delete marker. The log only grows until you compact.</p>
+    <div id="log-view" class="log-view"></div>
+  </section>
+
+  <section class="panel wide">
+    <h2>Raw bytes <span class="pill" id="byte-count">0 B</span></h2>
+    <p class="hint">Exactly what would hit disk — and exactly what <code>recover()</code> replays
+      to rebuild the keydir after a crash.</p>
+    <pre id="hex" class="hex"></pre>
+  </section>
+</main>
+
+<footer>
+  <p>Part of <strong>AppIdeasAutomated</strong> — an automated Claude Code routine. Source 4:
+    <a href="https://github.com/codecrafters-io/build-your-own-x">build-your-own-x</a>,
+    "build your own database / key-value store". No dependencies, no <code>eval</code>.</p>
+</footer>
+
+<script src="keg-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

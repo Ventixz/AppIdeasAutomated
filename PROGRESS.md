@@ -761,8 +761,47 @@ a live "matches real git" anchor badge), and a **Playwright e2e** (21 checks
 driving the playground). Lives in
 [`projects/phase4-build-your-own-x/git`](./projects/phase4-build-your-own-x/git/).
 
+### Database / key-value store
+
+Unlocked 2026-12-28. Source: the **Build your own Database** category of
+build-your-own-x.
+
+- [x] Keg — a log-structured key→value store (Bitcask model: append-only log + keydir index + CRC + recovery + compaction) — 2026-12-28
+
+"Build your own database" is a canonical build-your-own-x category, and the
+**key-value store** entry has an unusually clean oracle: a KV store *is* a `Map`,
+and the per-record integrity check is **CRC-32/ISO-HDLC**, which has published
+check constants. Most tutorials wrap a hash map and call it a database; this
+routine built **Keg** to the usual bar instead — a faithful, dependency-free
+reimplementation of the **Bitcask** storage model with **no dependencies, no
+`eval`, no `new Function`**, running unchanged in Node and the browser (only
+`Uint8Array` + `DataView`). The whole model is "the log *is* the database":
+every write is a pure **append** of a self-describing record
+(`crc32 · flags · tstamp · keyLen · valLen · key · value`, big-endian) to one
+immutable log, and an in-memory hash index — the **keydir** — maps each live key
+to the byte offset of its newest value, giving O(1) reads (one index hop + one
+slice) and O(1) sequential writes. Overwrites leave the old record behind as
+garbage and **deletes** append a **tombstone**, so `recover()` rebuilds the whole
+keydir purely from the log bytes (last-write-wins, honouring tombstones, stopping
+at a torn tail that fails its CRC — a crash can only ever lose the record in
+flight), and `compact()` rewrites the log with just the latest live record per
+key while preserving every live `get`. The from-scratch **CRC-32** is checked
+against the standard vectors (`crc32("123456789") === 0xCBF43926`), and the
+**51-assertion** suite is anchored by a **model-based property test**: 4000
+random `put`/`delete` ops run against a real `Map`, asserting Keg agrees after
+every op, after a full `recover()` from the raw bytes, and after `compact()`. It
+ships a DOM/IO-free core (CommonJS + `window.Keg`), a headless **file-backed CLI**
+(`init` / `put` / `get` / `del` / `keys` / `dump` / `stats` / `compact`, plus a
+`demo`) that rebuilds the keydir with `recover()` on every invocation so each
+command genuinely exercises crash recovery from disk, a self-contained **browser
+playground** (write console, live keydir table, the append-only log rendered
+record-by-record as live/superseded/tombstone, a raw-byte hex view, and
+crash-&-recover / compact buttons, over a live CRC integrity-oracle badge), and a
+**Playwright e2e** (25 checks driving the playground in a real browser). Lives in
+[`projects/phase4-build-your-own-x/keg`](./projects/phase4-build-your-own-x/keg/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
 dependency-free, headless-verifiable spirit: a from-scratch command-line /
-arg-parsing framework, a date/time or URL parser, or a **key-value store /
-mini-database** with an on-disk log + index).
+arg-parsing framework, a date/time or URL parser, a **bytecode VM / stack
+machine**, or a **Bloom filter / probabilistic data structure**).
