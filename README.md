@@ -87,6 +87,7 @@ framework, or an external account that can't be verified headless here.
 | Search Engine | ✅ **1 / 1** — **Lume**, a full-text search engine: Porter stemmer + positional inverted index + BM25 ranking + a hand-written boolean/phrase/field/prefix query parser, no deps (2026-12-24) |
 | Emulator / VM | ✅ **1 / 1** — **Blip**, a CHIP-8 emulator: all 35 opcodes (XOR sprites + collision, BCD, font, timers, switchable quirks) + a two-pass assembler & disassembler, no deps (2026-12-25) |
 | Version Control System | ✅ **1 / 1** — **Twig**, a content-addressable VCS: from-scratch SHA-1 + git's exact object framing (blobs/trees/commits, ids match real git) + index + branches + merge-base + three-way merge + LCS diff, no deps (2026-12-26) |
+| Database / key-value store | ✅ **1 / 1** — **Keg**, a log-structured KV store (Bitcask model): append-only log + in-memory keydir index + CRC-32 records + tombstone deletes + crash recovery + compaction, verified by a 4000-op `Map` property test, no deps (2026-12-28) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -2278,10 +2279,44 @@ conflict markers, click objects to `cat-file` them, and a commit graph with HEAD
 highlighted, over a live "matches real git" anchor badge), and a **Playwright
 e2e** (21 checks). Lives in
 [`projects/phase4-build-your-own-x/git`](./projects/phase4-build-your-own-x/git/).
+
+**2026-12-28 — Database / key-value store (Day 191).** The next buildable-to-bar
+category of build-your-own-x is **Build your own Database**, and its **key-value
+store** entry has an unusually clean oracle: a KV store *is* a `Map`, and the
+per-record integrity check is **CRC-32/ISO-HDLC**, which has published check
+constants. Most tutorials wrap a hash map and call it a database; this routine
+built **Keg** to the usual bar instead — a faithful, dependency-free
+reimplementation of the **Bitcask** storage model with **no dependencies, no
+`eval`, no `new Function`**, running unchanged in Node and the browser (only
+`Uint8Array` + `DataView`). The whole model is "**the log *is* the database**":
+every write is a pure **append** of a self-describing record
+(`crc32 · flags · tstamp · keyLen · valLen · key · value`, big-endian) to one
+immutable log, and an in-memory hash index — the **keydir** — maps each live key
+to the byte offset of its newest value, giving O(1) reads (one index hop + one
+slice) and O(1) sequential writes. Overwrites leave the old record behind as
+garbage and **deletes** append a **tombstone**, so `recover()` rebuilds the whole
+keydir purely from the log bytes (last-write-wins, honouring tombstones, stopping
+at a torn tail that fails its CRC — a crash can only ever lose the record in
+flight), and `compact()` rewrites the log with only the latest live record per
+key while preserving every live `get`. The from-scratch **CRC-32** is checked
+against the standard vectors (`crc32("123456789") === 0xCBF43926`), and the
+**51-assertion** suite is anchored by a **model-based property test**: 4000
+random `put`/`delete` ops run against a real `Map`, asserting Keg agrees after
+every op, after a full `recover()` from the raw bytes, and after `compact()`. It
+ships a DOM/IO-free core (CommonJS + `window.Keg`), a headless **file-backed CLI**
+(`init` / `put` / `get` / `del` / `keys` / `dump` / `stats` / `compact`, plus a
+`demo`) that rebuilds the keydir with `recover()` on every invocation so each
+command genuinely exercises crash recovery from disk, a self-contained **browser
+playground** (write console, live keydir table, the append-only log rendered
+record-by-record as live/superseded/tombstone, a raw-byte hex view, and
+crash-&-recover / compact buttons, over a live CRC integrity-oracle badge), and a
+**Playwright e2e** (25 checks). Lives in
+[`projects/phase4-build-your-own-x/keg`](./projects/phase4-build-your-own-x/keg/).
 The next run continues down build-your-own-x from the next buildable-to-bar
 category (candidates in the same vanilla, dependency-free, headless-verifiable
 spirit: a from-scratch command-line / arg-parsing framework, a date/time or URL
-parser, or a key-value store / mini-database with an on-disk log + index).
+parser, a bytecode VM / stack machine, or a Bloom filter / probabilistic data
+structure).
 
 ## Projects built so far
 
@@ -2477,6 +2512,7 @@ parser, or a key-value store / mini-database with an on-disk log + index).
 | 188 | [Lume — a full-text search engine (Porter stemmer + inverted index + BM25 + query parser)](./projects/phase4-build-your-own-x/search-engine/) | Search Engine · Source 4 | 2026-12-24 |
 | 189 | [Blip — a CHIP-8 emulator (all 35 opcodes + two-pass assembler + disassembler)](./projects/phase4-build-your-own-x/chip8/) | Emulator / VM · Source 4 | 2026-12-25 |
 | 190 | [Twig — a content-addressable VCS (from-scratch SHA-1 + git object store + branches + merge + diff)](./projects/phase4-build-your-own-x/git/) | Version Control System · Source 4 | 2026-12-26 |
+| 191 | [Keg — a log-structured key→value store (Bitcask: append-only log + keydir + CRC + recovery + compaction)](./projects/phase4-build-your-own-x/keg/) | Database / key-value store · Source 4 | 2026-12-28 |
 
 ## Repository layout
 
@@ -2600,6 +2636,7 @@ projects/
     physics-engine/           # Pop — a 2D rigid-body PHYSICS ENGINE from scratch, NO deps/DOM-in-core/game library, just linear algebra: Vec2/Mat2 primitives; two convex shapes (Circle, convex Polygon, Box helper) whose mass/centre-of-mass/MOMENT OF INERTIA are DERIVED from geometry+density (solid disk ½mr²; a polygon integrates area/centroid/second-moment over its edges and recenters on its centroid — a box lands on the textbook m(w²+h²)/12, asserted); collision DETECTION via the SEPARATING AXIS THEOREM giving a contact manifold (normal + penetration + up to 2 points) for circle/circle, circle/polygon and polygon/polygon (reference/incident-face Sutherland–Hodgman clipping) behind a cheap AABB broadphase; collision RESOLUTION by SEQUENTIAL IMPULSES — mixed restitution, COULOMB friction (static+dynamic), full angular terms at the contacts, a resting-contact restitution cut-off (no jitter), Baumgarte positional correction w/ slop; a World stepping with semi-implicit (symplectic) Euler that is DETERMINISTIC (identical inputs → bit-identical state, asserted); no host oracle so tests assert PHYSICAL INVARIANTS (exact geometry, momentum conservation, no-energy-created ceiling for elastic hits, bounce height ordered by restitution, friction decelerates a slide, towers/pyramids stay standing, dropped balls rest ON the surface, deep overlaps relax not NaN); one DOM/IO-free core (CommonJS + window.Physics) behind a canvas playground (box tower / pyramid / bouncing balls / elastic pair / mixed rain, click-to-spawn, live contact points + normals) + a Node CLI (--demo / --scene / --steps / --trace / --json / --verify) + 67 unit assertions + a Playwright e2e (20 checks driving the canvas)
     chip8/                    # Blip — a CHIP-8 EMULATOR / virtual machine from scratch, NO deps/eval/new Function: a fetch-decode-execute core running ALL 35 opcodes (decode on the top nibble) incl. the subtle ones tutorials skip — 8XY4 carry + 8XY5/8XY7 borrow (VF = not-borrow), the VF-AS-DESTINATION edge case (the flag wins over the arithmetic result, as on real hardware), DXYN XOR sprite draw w/ a collision flag + edge clipping, FX33 BCD, FX29 hex-font lookup, FX0A BLOCKING on a key; the 4 KB memory map (font @0x050, program @0x200), 16 registers + I, the call stack, and the 60 Hz delay/sound timers are modelled, and the famous interpreter QUIRKS (shift, load/store, jump, FX1E overflow) are SWITCHABLE to match either the original COSMAC VIP or CHIP-48/SCHIP; ships a hand-written TWO-PASS ASSEMBLER (labels, .org, .db, every standard mnemonic) + a disassembler that round-trips; a CPU emulator has a clean oracle (opcodes are exactly specified) so 105 unit assertions compute expected register/memory/display state BY HAND per instruction, check the assembler's EXACT bytes for all 35 mnemonic forms, round-trip the disassembler, and run known-answer programs (a loop summing 1..10 to 55; a BCD render of 137); one DOM/IO-free core (CommonJS + window.Blip) behind a canvas playground (scaled 64×32 display, clickable + keyboard hex keypad, an assembler editor w/ six example programs, live register/disassembly panels) + a Node CLI (--demo / --run a ROM / --asm / --dis / --trace) + a Playwright e2e (18 checks driving the playground)
     git/                      # Twig — a content-addressable VERSION CONTROL SYSTEM (mini-git) from scratch, NO deps/eval/new Function: a from-scratch SHA-1 (FIPS 180-4 — 512-bit block compression, 80-round schedule, length padding across the block boundary) feeds git's EXACT object framing ("<type> <len>\0<content>"), so Twig's object ids ARE real git ids — it reproduces the entire Pro Git "Git Objects" chapter bit-for-bit (empty blob e69de29b, "version 1\n"/"version 2\n"/"new file\n" blobs, the trees d8329fc1 & 0155eb42) + the universally-known empty-tree 4b825dc6; blobs/trees/commits over a content-addressed store (idempotent, short-id resolution); trees nested from a/b/c.txt paths with git's exact entry SORT RULE (a dir sorts as if it ended in "/" so ids match); commits + a DAG (parent links, log ancestry walk, MERGE-BASE/lowest-common-ancestor, fast-forward detection); refs/branches + a symbolic-or-detached HEAD; a staging INDEX; an LCS line DIFF; and a THREE-WAY MERGE that combines disjoint changes and falls back to a per-file diff3-style content merge writing real <<<<<<< / ======= / >>>>>>> conflict markers; the oracle is PUBLISHED HASHES so 94 unit assertions anchor on git's documented ids, NIST SHA-1 vectors (incl. the one-/two-block padding boundary), and hand-computed diff/merge/ancestry; one DOM/IO-free core (CommonJS + window.Twig) behind a browser playground (live blob ids, add/commit, branch/checkout restoring the tree, merge w/ conflict markers, click-to-cat-file, a commit graph w/ HEAD highlighted, a "matches real git" anchor badge) + a Node CLI (init/hash-object/add/commit/log/status/cat-file/ls-tree/branch/checkout/diff/merge, --demo) + a Playwright e2e (21 checks driving the playground)
+    keg/                      # Keg — a log-structured KEY→VALUE STORE / database from scratch (the Bitcask model), NO deps/eval/new Function, one Uint8Array+DataView core that runs unchanged in Node AND the browser: "the log IS the database" — every write is a pure APPEND of a self-describing record (crc32 · flags · tstamp · keyLen · valLen · key · value, big-endian) to one immutable log, and an in-memory hash index (the KEYDIR) maps each live key to the byte offset of its newest value, giving O(1) reads (one index hop + one slice) and O(1) sequential writes; overwrites leave the old record behind as garbage (dead-byte accounting + write-amplification stat) and DELETES append a TOMBSTONE; recover() rebuilds the whole keydir PURELY from the raw log bytes (last-write-wins, honouring tombstones, stopping at a torn tail that fails its per-record CRC-32 — a crash can only ever lose the record in flight), and compact() rewrites the log with only the latest live record per key while preserving every live get; the oracle is TWO published facts — CRC-32/ISO-HDLC check vectors (crc32("123456789")===0xCBF43926) AND "a KV store IS a Map", so the 51-assertion suite is anchored by a MODEL-BASED PROPERTY TEST (4000 random put/delete ops vs. a real Map, agreeing after every op, after recover() from the bytes, and after compact()); one DOM/IO-free core (CommonJS + window.Keg) behind a browser playground (write console, live keydir table, the append-only log drawn record-by-record as live/superseded/tombstone, a raw-byte hex view, crash-&-recover + compact buttons, a live CRC integrity-oracle badge) + a FILE-BACKED Node CLI (init/put/get/del/keys/dump/stats/compact/demo) that recover()s from keg.log on EVERY invocation so each command exercises real crash recovery + a Playwright e2e (25 checks driving the playground)
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```
