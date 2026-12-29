@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Husk — a POSIX-style shell from scratch</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Husk <span class="sub">a POSIX-style shell, built from scratch</span></h1>
+  <p class="tagline">
+    Husk turns a line of text into a program and runs it — the same five stages a real
+    shell walks, hand-written with no dependencies and no <code>eval</code>:
+    a <strong>lexer</strong> (quoting, operators, comments), a recursive-descent
+    <strong>parser</strong> (pipelines, <code>&amp;&amp;</code>/<code>||</code>, redirections),
+    <strong>expansion</strong> (<code>$VAR</code>, tilde, field splitting, globbing), an in-memory
+    <strong>filesystem</strong>, and an <strong>interpreter</strong> that wires pipes and honours the
+    exit status. Type into the terminal below; the lexer and parser light up as you go.
+  </p>
+</header>
+
+<section id="anchors">
+  <h2>POSIX behaviour oracle <span id="oracle-badge" class="badge">checking…</span></h2>
+  <p class="hint">
+    A shell's oracle is POSIX itself. Each row runs a line through the from-scratch engine
+    and checks the result against the behaviour the standard specifies — quoting, expansion,
+    pipelines, exit status, redirection. Green means Husk behaves like the shell you know.
+  </p>
+  <table id="oracle-table"><tbody></tbody></table>
+</section>
+
+<main>
+  <section class="panel wide">
+    <h2>Terminal <span class="pill" id="term-cwd">~</span></h2>
+    <div id="term" class="term"></div>
+    <div class="term-input-row">
+      <span id="prompt" class="prompt">husk:~$</span>
+      <input id="cmd" class="cmd" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="try:  seq 1 5 | rev   ·   cat fruits.txt | sort | uniq -c   ·   help">
+    </div>
+    <div class="row btns">
+      <button id="run-btn" class="primary">run ⏎</button>
+      <button id="reset-btn" class="ghost">reset session</button>
+      <span class="hint inline">↑/↓ history · click an example below</span>
+    </div>
+    <div id="examples" class="examples"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Lexer — tokens <span class="pill" id="tok-count">—</span></h2>
+    <p class="hint">How the current line splits into words (with quoting mode) and operators.</p>
+    <div id="tokens" class="tokens"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Parser — AST</h2>
+    <p class="hint">The grammar the tokens parse into: list → and-or → pipeline → command.</p>
+    <pre id="ast" class="ast">—</pre>
+  </section>
+
+  <section class="panel">
+    <h2>Filesystem <span class="pill" id="fs-count">—</span></h2>
+    <p class="hint">An in-memory VFS. Redirections, <code>mkdir</code>, <code>touch</code> and
+      <code>rm</code> all reshape this tree live.</p>
+    <pre id="fstree" class="fstree">—</pre>
+  </section>
+
+  <section class="panel">
+    <h2>Environment <span class="pill" id="var-count">—</span></h2>
+    <p class="hint">Shell variables. <span class="chip exp">exported</span> ones show up in
+      <code>env</code>. <code>$?</code> is the last exit status.</p>
+    <table id="vars"><tbody></tbody></table>
+  </section>
+</main>
+
+<footer>
+  <p>Part of <strong>AppIdeasAutomated</strong> — an automated Claude Code routine. Source 4:
+    <a href="https://github.com/codecrafters-io/build-your-own-x">build-your-own-x</a>,
+    "build your own Shell". No dependencies, no <code>eval</code>, no <code>new Function</code>.</p>
+</footer>
+
+<script src="husk-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -800,6 +800,50 @@ crash-&-recover / compact buttons, over a live CRC integrity-oracle badge), and 
 **Playwright e2e** (25 checks driving the playground in a real browser). Lives in
 [`projects/phase4-build-your-own-x/keg`](./projects/phase4-build-your-own-x/keg/).
 
+### Shell
+
+Unlocked 2026-12-29. Source: the **Build your own Shell** category of
+build-your-own-x.
+
+- [x] Husk — a POSIX-style shell (lexer + recursive-descent parser + expansion with field-splitting & globbing + in-memory VFS + interpreter + ~25 builtins) — 2026-12-29
+
+"Build your own shell" is a canonical build-your-own-x category with an
+unusually clean oracle: **POSIX itself** specifies quoting, expansion, field
+splitting, pipeline semantics and exit status precisely, so every behaviour can
+be checked against the shell everyone already knows. Most tutorials stop at
+`fork`/`exec` of a single word; this routine built **Husk** to the usual bar
+instead — the whole front half of a Bourne-family shell plus a synchronous
+execution model, with **no dependencies, no `eval`, no `new Function`**, the core
+running unchanged in Node and the browser (pure strings and `Map`s). A line flows
+through all five stages by hand: a **lexer** that honours single quotes
+(literal), double quotes (vars but no splitting), backslash escapes, the
+operators `|  &&  ||  ;  >  >>  <` (longest-match), `#` comments and `\`-newline
+continuations, emitting words as quoting-tagged **fragments**; a **recursive-
+descent parser** with correct precedence (`a && b | c` parses as `a && (b | c)`)
+over the grammar list → and-or → pipeline → command, pulling out leading
+`NAME=value` **assignments** and `< > >>` **redirections**; **expansion** that
+tracks two flags per character so `$x` field-splits where `"$x"` does not, plus
+tilde → `$HOME`, `$?`, `${VAR}`, quote removal and pathname **globbing** (`*`/`?`
+matched & sorted against the VFS, literal-on-no-match); an in-memory **VFS** so
+the shell is fully deterministic and headless; and an **interpreter** that wires
+a pipeline's stdout→stdin, reads/writes VFS files for redirections, short-
+circuits `&&`/`||`/`;` on `$?`, and scopes `FOO=bar cmd` to one command. It ships
+**~25 builtins** (`echo` `printf` `pwd` `cd` `ls` `cat` `export` `unset` `env`
+`mkdir` `rm` `touch` `wc` `grep` `head` `tail` `rev` `sort` `uniq` `seq` `tr`
+`test`/`[` `true` `false` `exit` `help`) that run real one-liners like
+`cat fruits.txt | sort | uniq -c`. The **80-assertion** suite is anchored
+entirely to **hand-computed POSIX oracles** — token lists, parse trees,
+expansion results, exact program output and a golden end-to-end transcript
+(`echo '$HOME'` → `$HOME`; unquoted `$x` splits where `"$x"` doesn't;
+`false || echo hi` runs the RHS; an unknown command exits `127`). It ships a
+DOM/IO-free core (CommonJS + `window.Husk`), a headless **CLI** (interactive
+REPL, `-c '<cmd>'`, run a script file, `--tokens`/`--ast` inspectors, a `--demo`
+walkthrough), a self-contained **browser playground** (an interactive terminal
+with command history, live lexer/AST inspectors that light up as you type, the
+VFS tree and environment rendered live, over a POSIX behaviour-oracle badge), and
+a **Playwright e2e** (16 checks driving the playground in a real browser). Lives
+in [`projects/phase4-build-your-own-x/husk`](./projects/phase4-build-your-own-x/husk/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
 dependency-free, headless-verifiable spirit: a from-scratch command-line /
