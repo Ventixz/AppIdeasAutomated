@@ -844,6 +844,47 @@ VFS tree and environment rendered live, over a POSIX behaviour-oracle badge), an
 a **Playwright e2e** (16 checks driving the playground in a real browser). Lives
 in [`projects/phase4-build-your-own-x/husk`](./projects/phase4-build-your-own-x/husk/).
 
+### Neural Network
+
+Unlocked 2026-12-30. Source: the **Build your own Neural Network** category of
+build-your-own-x.
+
+- [x] Grad — a neural network (reverse-mode autodiff + MLP + SGD, verified by numerical gradient checking) — 2026-12-30
+
+The **Build your own Neural Network** category — and genuinely distinct from the
+interpreters and VMs earlier in this source: those run a program *you* wrote,
+whereas this one **differentiates a function it built and uses that to learn**.
+Most "build your own neural net" tutorials hand-roll backprop for one fixed
+2-layer net; this routine built **Grad** to the usual bar instead — a faithful,
+dependency-free reimplementation of what a deep-learning library does
+underneath, with **no `eval`, no `new Function`, and no dependencies**. At its
+heart is **reverse-mode automatic differentiation**: every number is a `Value`
+node that records the op and inputs that produced it, and `backward()` does a
+**topological sort** of the computation graph then runs each op's local-
+derivative closure in reverse, **accumulating** gradients so a value reused on
+two paths is handled correctly (`z = a·a ⇒ dz/da = 2a`, the classic autograd
+gotcha, asserted). The ops `+ − * / ** exp log tanh relu sigmoid` each install
+their closed-form derivative; on top sit `Neuron`/`Layer`/`MLP` built **entirely
+from `Value` nodes** (so a whole network's loss is one differentiable expression
+whose `.backward()` fills in every weight's `.grad`), MSE and binary-cross-
+entropy losses, an **SGD** optimiser (momentum + weight decay), and
+deterministic synthetic 2-D datasets (`xor`, `circle`, `moons`, `spiral`) from a
+seeded RNG. Because a neural net has an unusually clean oracle — **calculus** —
+the **78-assertion** suite is anchored to numerical **gradient checking** (the
+analytic backprop gradient must match central finite differences, max rel err
+~1e-8, checked per-op *and* over whole deep networks), closed-form derivatives
+for every op, the accumulation gotcha, and **known learning outcomes**
+(XOR/circle/moons reach ≥ 90–99 % accuracy with a hidden layer, while a single
+linear neuron provably *cannot* solve XOR — asserted). It ships a DOM-free core
+(CommonJS + `window.Grad`), a headless **CLI** (`--demo`, a `--gradcheck`
+oracle, `--train <dataset>` with configurable architecture/lr/epochs, `--expr`),
+a self-contained **TensorFlow-Playground-style browser playground** (pick
+dataset/architecture/activation/learning-rate, then watch the decision-boundary
+heat-map bend into shape as the loss curve falls, over a live **∂ gradients
+verified** badge), and a **Playwright e2e** (20 checks driving the playground,
+including the linear-net-can't-solve-XOR guarantee). Lives in
+[`projects/phase4-build-your-own-x/neural-net`](./projects/phase4-build-your-own-x/neural-net/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
 dependency-free, headless-verifiable spirit: a from-scratch command-line /

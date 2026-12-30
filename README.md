@@ -89,6 +89,7 @@ framework, or an external account that can't be verified headless here.
 | Version Control System | ✅ **1 / 1** — **Twig**, a content-addressable VCS: from-scratch SHA-1 + git's exact object framing (blobs/trees/commits, ids match real git) + index + branches + merge-base + three-way merge + LCS diff, no deps (2026-12-26) |
 | Database / key-value store | ✅ **1 / 1** — **Keg**, a log-structured KV store (Bitcask model): append-only log + in-memory keydir index + CRC-32 records + tombstone deletes + crash recovery + compaction, verified by a 4000-op `Map` property test, no deps (2026-12-28) |
 | Shell | ✅ **1 / 1** — **Husk**, a POSIX-style shell: lexer (quoting/operators/comments) + recursive-descent parser (pipelines, `&&`/`||`, redirections) + expansion (`$VAR`, tilde, IFS field splitting, globbing) + in-memory VFS + interpreter + ~25 builtins, every case anchored to a hand-computed POSIX oracle, no deps/`eval` (2026-12-29) |
+| Neural Network | ✅ **1 / 1** — **Grad**, a neural net from scratch: reverse-mode autodiff (`Value` graph + topological backward with gradient accumulation) + `Neuron`/`Layer`/`MLP` + MSE/BCE losses + SGD, learning XOR/circle/moons, the oracle being **numerical gradient checking** (analytic vs finite differences, err ~1e-8), no deps/`eval` (2026-12-30) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -2357,6 +2358,40 @@ VFS tree and environment rendered live, over a POSIX behaviour-oracle badge),
 and a **Playwright e2e** (16 checks driving the playground in a real browser).
 Lives in
 [`projects/phase4-build-your-own-x/husk`](./projects/phase4-build-your-own-x/husk/).
+
+### Neural Network — Grad (Day 193, 2026-12-30)
+
+The **Build your own Neural Network** category — and a genuinely different beast
+from the interpreters and VMs above: those run a program *you* wrote, whereas
+this one **differentiates a function it built and uses that to learn**. This
+routine built **Grad** to the usual bar: a faithful, dependency-free
+reimplementation of what a deep-learning library does underneath, with **no
+dependencies, no `eval`, no `new Function`**. At its heart is **reverse-mode
+automatic differentiation** — every number is a `Value` node that records the op
+and inputs that made it, and `backward()` does a **topological sort** of the
+graph then runs each local-derivative closure in reverse, **accumulating**
+gradients so a value reused on two paths (the classic autograd gotcha, `z = a·a
+⇒ dz/da = 2a`) is handled correctly. On top of that sit `Neuron`/`Layer`/`MLP`
+built entirely from `Value` nodes (so a whole network's loss is one big
+differentiable expression), MSE and binary-cross-entropy losses, an **SGD**
+optimiser (with momentum + weight decay), and deterministic synthetic 2-D
+datasets (`xor`, `circle`, `moons`, `spiral`) from a seeded RNG. Because a neural
+net has an unusually clean oracle — **calculus** — the **78-assertion** suite is
+anchored to numerical **gradient checking** (the hand-derived gradients must
+match central finite differences, max rel err ~1e-8, checked per-op and over
+whole deep networks), closed-form derivatives for every op, the accumulation
+gotcha, and **known learning outcomes** (XOR/circle/moons reach ≥ 90–99 %
+accuracy with a hidden layer, while a single linear neuron provably *cannot*
+solve XOR — asserted). It ships a DOM-free core (CommonJS + `window.Grad`), a
+headless **CLI** (`--demo`, `--gradcheck` oracle, `--train <dataset>` with
+configurable architecture/lr/epochs, `--expr`), a self-contained
+**TensorFlow-Playground-style browser playground** (pick dataset/architecture/
+activation/learning-rate, then watch the decision-boundary heat-map bend into
+shape as the loss curve falls, over a live **∂ gradients verified** badge), and a
+**Playwright e2e** (20 checks driving the playground, including the linear-net-
+can't-solve-XOR guarantee). Lives in
+[`projects/phase4-build-your-own-x/neural-net`](./projects/phase4-build-your-own-x/neural-net/).
+
 The next run continues down build-your-own-x from the next buildable-to-bar
 category (candidates in the same vanilla, dependency-free, headless-verifiable
 spirit: a from-scratch command-line / arg-parsing framework, a date/time or URL
@@ -2559,6 +2594,7 @@ structure).
 | 190 | [Twig — a content-addressable VCS (from-scratch SHA-1 + git object store + branches + merge + diff)](./projects/phase4-build-your-own-x/git/) | Version Control System · Source 4 | 2026-12-26 |
 | 191 | [Keg — a log-structured key→value store (Bitcask: append-only log + keydir + CRC + recovery + compaction)](./projects/phase4-build-your-own-x/keg/) | Database / key-value store · Source 4 | 2026-12-28 |
 | 192 | [Husk — a POSIX-style shell (lexer + recursive-descent parser + expansion + globbing + VFS + ~25 builtins)](./projects/phase4-build-your-own-x/husk/) | Shell · Source 4 | 2026-12-29 |
+| 193 | [Grad — a neural network (reverse-mode autodiff + MLP + SGD, verified by numerical gradient checking)](./projects/phase4-build-your-own-x/neural-net/) | Neural Network · Source 4 | 2026-12-30 |
 
 ## Repository layout
 
@@ -2683,6 +2719,7 @@ projects/
     chip8/                    # Blip — a CHIP-8 EMULATOR / virtual machine from scratch, NO deps/eval/new Function: a fetch-decode-execute core running ALL 35 opcodes (decode on the top nibble) incl. the subtle ones tutorials skip — 8XY4 carry + 8XY5/8XY7 borrow (VF = not-borrow), the VF-AS-DESTINATION edge case (the flag wins over the arithmetic result, as on real hardware), DXYN XOR sprite draw w/ a collision flag + edge clipping, FX33 BCD, FX29 hex-font lookup, FX0A BLOCKING on a key; the 4 KB memory map (font @0x050, program @0x200), 16 registers + I, the call stack, and the 60 Hz delay/sound timers are modelled, and the famous interpreter QUIRKS (shift, load/store, jump, FX1E overflow) are SWITCHABLE to match either the original COSMAC VIP or CHIP-48/SCHIP; ships a hand-written TWO-PASS ASSEMBLER (labels, .org, .db, every standard mnemonic) + a disassembler that round-trips; a CPU emulator has a clean oracle (opcodes are exactly specified) so 105 unit assertions compute expected register/memory/display state BY HAND per instruction, check the assembler's EXACT bytes for all 35 mnemonic forms, round-trip the disassembler, and run known-answer programs (a loop summing 1..10 to 55; a BCD render of 137); one DOM/IO-free core (CommonJS + window.Blip) behind a canvas playground (scaled 64×32 display, clickable + keyboard hex keypad, an assembler editor w/ six example programs, live register/disassembly panels) + a Node CLI (--demo / --run a ROM / --asm / --dis / --trace) + a Playwright e2e (18 checks driving the playground)
     git/                      # Twig — a content-addressable VERSION CONTROL SYSTEM (mini-git) from scratch, NO deps/eval/new Function: a from-scratch SHA-1 (FIPS 180-4 — 512-bit block compression, 80-round schedule, length padding across the block boundary) feeds git's EXACT object framing ("<type> <len>\0<content>"), so Twig's object ids ARE real git ids — it reproduces the entire Pro Git "Git Objects" chapter bit-for-bit (empty blob e69de29b, "version 1\n"/"version 2\n"/"new file\n" blobs, the trees d8329fc1 & 0155eb42) + the universally-known empty-tree 4b825dc6; blobs/trees/commits over a content-addressed store (idempotent, short-id resolution); trees nested from a/b/c.txt paths with git's exact entry SORT RULE (a dir sorts as if it ended in "/" so ids match); commits + a DAG (parent links, log ancestry walk, MERGE-BASE/lowest-common-ancestor, fast-forward detection); refs/branches + a symbolic-or-detached HEAD; a staging INDEX; an LCS line DIFF; and a THREE-WAY MERGE that combines disjoint changes and falls back to a per-file diff3-style content merge writing real <<<<<<< / ======= / >>>>>>> conflict markers; the oracle is PUBLISHED HASHES so 94 unit assertions anchor on git's documented ids, NIST SHA-1 vectors (incl. the one-/two-block padding boundary), and hand-computed diff/merge/ancestry; one DOM/IO-free core (CommonJS + window.Twig) behind a browser playground (live blob ids, add/commit, branch/checkout restoring the tree, merge w/ conflict markers, click-to-cat-file, a commit graph w/ HEAD highlighted, a "matches real git" anchor badge) + a Node CLI (init/hash-object/add/commit/log/status/cat-file/ls-tree/branch/checkout/diff/merge, --demo) + a Playwright e2e (21 checks driving the playground)
     keg/                      # Keg — a log-structured KEY→VALUE STORE / database from scratch (the Bitcask model), NO deps/eval/new Function, one Uint8Array+DataView core that runs unchanged in Node AND the browser: "the log IS the database" — every write is a pure APPEND of a self-describing record (crc32 · flags · tstamp · keyLen · valLen · key · value, big-endian) to one immutable log, and an in-memory hash index (the KEYDIR) maps each live key to the byte offset of its newest value, giving O(1) reads (one index hop + one slice) and O(1) sequential writes; overwrites leave the old record behind as garbage (dead-byte accounting + write-amplification stat) and DELETES append a TOMBSTONE; recover() rebuilds the whole keydir PURELY from the raw log bytes (last-write-wins, honouring tombstones, stopping at a torn tail that fails its per-record CRC-32 — a crash can only ever lose the record in flight), and compact() rewrites the log with only the latest live record per key while preserving every live get; the oracle is TWO published facts — CRC-32/ISO-HDLC check vectors (crc32("123456789")===0xCBF43926) AND "a KV store IS a Map", so the 51-assertion suite is anchored by a MODEL-BASED PROPERTY TEST (4000 random put/delete ops vs. a real Map, agreeing after every op, after recover() from the bytes, and after compact()); one DOM/IO-free core (CommonJS + window.Keg) behind a browser playground (write console, live keydir table, the append-only log drawn record-by-record as live/superseded/tombstone, a raw-byte hex view, crash-&-recover + compact buttons, a live CRC integrity-oracle badge) + a FILE-BACKED Node CLI (init/put/get/del/keys/dump/stats/compact/demo) that recover()s from keg.log on EVERY invocation so each command exercises real crash recovery + a Playwright e2e (25 checks driving the playground)
+    neural-net/               # Grad — a NEURAL NETWORK from scratch, NO deps/eval/new Function, one DOM-free core that runs unchanged in Node AND the browser: at its heart is REVERSE-MODE AUTOMATIC DIFFERENTIATION (autograd) — every number is a Value node that records the op + inputs that made it, and backward() does a TOPOLOGICAL SORT of the graph then runs each op's local-derivative closure in reverse, ACCUMULATING gradients so a value reused on two paths is correct (z=a*a ⇒ dz/da=2a, the classic gotcha); ops + - * / ** exp log tanh relu sigmoid each install their closed-form derivative; on top sit Neuron/Layer/MLP built ENTIRELY from Value nodes (a whole network's loss is one differentiable expression whose .backward() fills every weight's .grad), MSE + binary-cross-entropy losses, an SGD optimiser (momentum + weight decay), and deterministic synthetic 2-D datasets (xor, circle, moons, spiral) from a seeded RNG; the oracle is CALCULUS — the 78-assertion suite is anchored to NUMERICAL GRADIENT CHECKING (analytic backprop vs central finite differences, max rel err ~1e-8, per-op AND over whole deep nets), closed-form derivatives, the accumulation gotcha, and KNOWN LEARNING OUTCOMES (XOR/circle/moons reach ≥90-99% accuracy with a hidden layer while a single linear neuron provably CANNOT solve XOR); one core (CommonJS + window.Grad) behind a TensorFlow-Playground-style browser playground (pick dataset/architecture/activation/lr, watch the decision-boundary heat-map bend into shape as the loss curve falls, a live ∂-gradients-verified badge) + a headless Node CLI (--demo, --gradcheck oracle, --train <dataset> with configurable arch/lr/epochs, --expr) + a Playwright e2e (20 checks driving the playground, incl. the linear-net-can't-solve-XOR guarantee)
     husk/                     # Husk — a POSIX-style SHELL from scratch, NO deps/eval/new Function, one DOM/IO-free core that runs unchanged in Node AND the browser: a line flows through all five stages by hand — a LEXER (single quotes literal, double quotes expand-but-don't-split, backslash escapes, the operators | && || ; > >> < by longest-match, # comments, \-newline continuations, words emitted as quoting-tagged FRAGMENTS); a RECURSIVE-DESCENT PARSER with correct precedence (a && b | c parses as a && (b | c)) over list → and-or → pipeline → command, pulling out leading NAME=value ASSIGNMENTS and redirections; EXPANSION tracking two flags per character so $x field-splits where "$x" does not, plus tilde→$HOME, $?, ${VAR}, quote removal and pathname GLOBBING (*/? matched & sorted against the filesystem, literal-on-no-match); an in-memory VFS; and an INTERPRETER that wires a pipeline's stdout→stdin, reads/writes VFS files for < > >>, short-circuits && || ; on $?, and scopes FOO=bar cmd to one command; ~25 BUILTINS (echo printf pwd cd ls cat export unset env mkdir rm touch wc grep head tail rev sort uniq seq tr test/[ true false exit help) run real one-liners like `cat fruits.txt | sort | uniq -c`; the oracle is POSIX ITSELF, so the 80-assertion suite is anchored entirely to HAND-COMPUTED expected token lists, parse trees, expansion results and exact program output (echo '$HOME'→$HOME, unquoted $x splits where "$x" doesn't, false||echo hi runs the RHS, an unknown command exits 127) + a golden end-to-end transcript; one core (CommonJS + window.Husk) behind a browser playground (an interactive TERMINAL with command history, live lexer/AST inspectors that light up as you type, the VFS tree and environment rendered live, a POSIX behaviour-oracle badge) + a headless Node CLI (interactive REPL, -c '<cmd>', run a script file, --tokens/--ast inspectors, --demo walkthrough) + a Playwright e2e (16 checks driving the playground)
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
@@ -3390,7 +3427,9 @@ node projects/phase2-numbers/limit-calculator/tests.js   # -> 68 passed, 0 faile
 
 *Credit for the project ideas: [florinpop17/app-ideas](https://github.com/florinpop17/app-ideas)
 (Source 1, complete), [karan/Projects](https://github.com/karan/Projects)
-(Source 2, complete) and
+(Source 2, complete),
 [practical-tutorials/project-based-learning](https://github.com/practical-tutorials/project-based-learning)
-(Source 3, in progress). Everything in this repo is generated automatically by
+(Source 3, complete) and
+[codecrafters-io/build-your-own-x](https://github.com/codecrafters-io/build-your-own-x)
+(Source 4, in progress). Everything in this repo is generated automatically by
 Claude Code.*
