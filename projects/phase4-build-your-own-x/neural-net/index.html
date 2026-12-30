@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grad — a neural network from scratch</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Grad <span class="sub">a neural network from scratch</span></h1>
+  <p class="tagline">
+    Reverse-mode automatic differentiation + a little MLP, by hand — no
+    libraries, no <code>eval</code>. Watch the decision boundary <em>learn</em>.
+    <span id="oracle-badge" class="badge" title="analytic gradients vs numerical finite differences">checking gradients…</span>
+  </p>
+</header>
+
+<main>
+  <section class="viz">
+    <div class="canvas-wrap">
+      <canvas id="board" width="420" height="420"></canvas>
+      <div class="legend">
+        <span><i class="dot c1"></i> class 1</span>
+        <span><i class="dot c0"></i> class 0</span>
+        <span class="muted">background = network's P(class 1)</span>
+      </div>
+    </div>
+
+    <div class="readouts">
+      <div class="stat"><span class="k">epoch</span><span class="v" id="epoch">0</span></div>
+      <div class="stat"><span class="k">loss</span><span class="v" id="loss">—</span></div>
+      <div class="stat"><span class="k">accuracy</span><span class="v" id="acc">—</span></div>
+      <div class="stat"><span class="k">params</span><span class="v" id="nparams">—</span></div>
+      <canvas id="losscurve" width="240" height="60" title="loss over time"></canvas>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="row">
+      <label>dataset
+        <select id="dataset">
+          <option value="xor">XOR</option>
+          <option value="circle">circle</option>
+          <option value="moons" selected>moons</option>
+          <option value="spiral">spiral</option>
+        </select>
+      </label>
+      <label>hidden layers
+        <select id="arch">
+          <option value="8">8</option>
+          <option value="8,8" selected>8, 8</option>
+          <option value="12,12">12, 12</option>
+          <option value="16,16">16, 16</option>
+          <option value="">none (linear)</option>
+        </select>
+      </label>
+      <label>activation
+        <select id="act">
+          <option value="tanh" selected>tanh</option>
+          <option value="relu">relu</option>
+          <option value="sigmoid">sigmoid</option>
+        </select>
+      </label>
+      <label>learning rate
+        <select id="lr">
+          <option value="0.1">0.1</option>
+          <option value="0.3">0.3</option>
+          <option value="0.5" selected>0.5</option>
+          <option value="1.0">1.0</option>
+        </select>
+      </label>
+    </div>
+    <div class="row buttons">
+      <button id="play-btn" class="primary">▶ Train</button>
+      <button id="step-btn">Step ×10</button>
+      <button id="reset-btn">↺ Reset</button>
+      <span id="status" class="muted"></span>
+    </div>
+  </section>
+
+  <section class="about">
+    <h2>What you're looking at</h2>
+    <p>
+      Every number the network computes is a <strong>Value</strong> node that
+      remembers how it was made. When you train, the loss's
+      <code>.backward()</code> walks that graph <em>in reverse</em> — the chain
+      rule — to get the gradient of the loss with respect to every weight, and
+      SGD nudges each weight downhill. Nothing is approximated: the
+      <strong>gradient-check badge</strong> above confirms the hand-derived
+      gradients match numerical finite differences to ~1e-8. XOR, the circle and
+      the moons are <em>not</em> linearly separable, so the <em>none (linear)</em>
+      architecture provably can't solve them — add a hidden layer and watch it
+      bend the boundary.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p>
+    Part of <a href="../../../README.md">AppIdeasAutomated</a> — Source 4,
+    build-your-own-x · <strong>Neural Network</strong>. Built by an automated
+    Claude Code routine. The core (<code>grad-core.js</code>) runs unchanged in
+    Node and the browser.
+  </p>
+</footer>
+
+<script src="grad-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
