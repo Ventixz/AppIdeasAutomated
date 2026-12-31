@@ -844,8 +844,49 @@ VFS tree and environment rendered live, over a POSIX behaviour-oracle badge), an
 a **Playwright e2e** (16 checks driving the playground in a real browser). Lives
 in [`projects/phase4-build-your-own-x/husk`](./projects/phase4-build-your-own-x/husk/).
 
+### Web Server
+
+Unlocked 2026-12-31. Source: the **Build your own Web Server** category of
+build-your-own-x.
+
+- [x] Perch — a from-scratch HTTP/1.1 server (incremental request parser + chunked decoding + router + response serializer + real TCP server) — 2026-12-31
+
+"Build your own web server" is a canonical build-your-own-x category with an
+unusually clean oracle: **real HTTP clients**. Most tutorials stop at
+`net.createServer` and a hard-coded `"HTTP/1.1 200 OK\r\n\r\nHello"`; this
+routine built **Perch** to the usual bar instead — the whole substance of HTTP/1.1
+with **no dependencies, no `eval`, no `new Function`, and no Node `http`
+module**. The protocol engine is pure bytes-in / bytes-out, so it runs **unchanged
+in Node and the browser**, and a single Node-only file pumps a real TCP socket
+through it. An **incremental `RequestParser`** extracts complete requests from
+socket chunks — request line + version validation (`400`/`505`), a case-
+insensitive order-preserving `HeaderMap` (repeated headers combine with `", "`,
+obsolete folding rejected), body framing by **`Content-Length`** *and* **chunked
+transfer-decoding** (hex sizes, extensions ignored, trailers), **pipelining**
+(many requests in one buffer) and **partial reads** (a request split across
+chunks waits), with `431`/`413` guards. A target parser strips the fragment,
+splits path/query, **percent-decodes** each path segment and parses the query
+(`+`→space, repeated keys→arrays). A **router** does `:param`/`*wildcard`
+matching with a proper **`405` + `Allow`** and `404`, and `HEAD` falling through
+to `GET`. A `Response` serializes to **exact wire bytes** — auto `Content-Length`,
+HEAD keeps the length but drops the body, `204`/`304` have no body, deterministic
+sorted-key JSON, and a keep-alive decision (HTTP/1.1 keep-alive by default,
+HTTP/1.0 close by default, `Connection:` overrides). The oracle is **real HTTP
+clients**: the **101-assertion** suite anchors to hand-computed token splits,
+decoded bodies and exact response bytes, then starts the **real TCP server** and
+drives it with **Node's own conformant `http` client** (GET/POST/HEAD, keep-alive
+on one socket, a chunked request body). It ships a DOM/IO-free core (CommonJS +
+`window.Perch`), a headless **CLI** (`--demo` / `--parse` / `--serve` a real
+server / `--selftest`), a self-contained **browser playground** (type raw request
+bytes, watch them parse, see the exact response bytes, over a live behaviour-
+oracle badge), and a **Playwright e2e** (25 checks) whose headline is a real
+**Chromium `fetch()` driving the hand-written server over a real socket** — the
+browser's own network stack accepting our HTTP. Lives in
+[`projects/phase4-build-your-own-x/http-server`](./projects/phase4-build-your-own-x/http-server/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
-dependency-free, headless-verifiable spirit: a from-scratch command-line /
-arg-parsing framework, a date/time or URL parser, a **bytecode VM / stack
+dependency-free, headless-verifiable spirit: a from-scratch **text editor**
+(gap buffer / piece table), a **blockchain** (SHA-256 + proof-of-work + Merkle
+tree), a **neural network** (backprop, gradient-checked), a **bytecode VM / stack
 machine**, or a **Bloom filter / probabilistic data structure**).

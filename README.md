@@ -89,6 +89,7 @@ framework, or an external account that can't be verified headless here.
 | Version Control System | ✅ **1 / 1** — **Twig**, a content-addressable VCS: from-scratch SHA-1 + git's exact object framing (blobs/trees/commits, ids match real git) + index + branches + merge-base + three-way merge + LCS diff, no deps (2026-12-26) |
 | Database / key-value store | ✅ **1 / 1** — **Keg**, a log-structured KV store (Bitcask model): append-only log + in-memory keydir index + CRC-32 records + tombstone deletes + crash recovery + compaction, verified by a 4000-op `Map` property test, no deps (2026-12-28) |
 | Shell | ✅ **1 / 1** — **Husk**, a POSIX-style shell: lexer (quoting/operators/comments) + recursive-descent parser (pipelines, `&&`/`||`, redirections) + expansion (`$VAR`, tilde, IFS field splitting, globbing) + in-memory VFS + interpreter + ~25 builtins, every case anchored to a hand-computed POSIX oracle, no deps/`eval` (2026-12-29) |
+| Web Server | ✅ **1 / 1** — **Perch**, a from-scratch HTTP/1.1 server: an incremental request parser (Content-Length **and** chunked decoding, pipelining, partial reads) + a case-insensitive `HeaderMap` + a `:param`/`*wildcard` router (404, 405+`Allow`) + exact-byte response serialization + keep-alive, with the real TCP server driven end-to-end by Node's own `http` client **and** a real browser's `fetch()`, no deps/`eval`/`http` (2026-12-31) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -2357,11 +2358,48 @@ VFS tree and environment rendered live, over a POSIX behaviour-oracle badge),
 and a **Playwright e2e** (16 checks driving the playground in a real browser).
 Lives in
 [`projects/phase4-build-your-own-x/husk`](./projects/phase4-build-your-own-x/husk/).
+
+**2026-12-31 — Web Server (Day 193).** The next build-your-own-x category is
+**Build your own Web Server**, and it has an unusually clean oracle: **real HTTP
+clients**. Most tutorials stop at `net.createServer` and a hard-coded
+`"HTTP/1.1 200 OK\r\n\r\nHello"`; this routine built **Perch** to the usual bar
+instead — the whole substance of HTTP/1.1 with **no dependencies, no `eval`, no
+`new Function`, and no Node `http` module**. The protocol engine is pure bytes-in
+/ bytes-out, so it runs **unchanged in Node and the browser**, and a single
+Node-only file pumps a real TCP socket through it. An **incremental
+`RequestParser`** extracts complete requests from socket chunks — request line +
+version validation (bad method/version → `400`, HTTP/2+ → `505`), a case-
+insensitive, order-preserving `HeaderMap` (repeated headers combine with `", "`,
+obsolete folding rejected), body framing by **`Content-Length`** *and* **chunked
+transfer-decoding** (hex sizes, extensions ignored, trailers), **pipelining**
+(many requests in one buffer) and **partial reads** (a request split across
+chunks simply waits), with `431`/`413` size guards. A target parser strips the
+fragment, splits path from query, **percent-decodes** each path segment (so
+`%2F` can't masquerade as a separator) and parses the query (`+`→space, repeated
+keys→arrays). A **router** matches `:param`/`*wildcard` paths with a proper
+**`405` + `Allow`** header and `404`, `HEAD` falling through to `GET`. A
+`Response` serializes to **exact wire bytes** — auto `Content-Length`, HEAD keeps
+the length but drops the body, `204`/`304` carry none, deterministic sorted-key
+JSON, and a keep-alive decision (HTTP/1.1 keep-alive by default, HTTP/1.0 close
+by default, `Connection:` overrides). The oracle is real clients: the
+**101-assertion** suite anchors to hand-computed token splits, decoded bodies and
+exact response bytes, then **starts the actual TCP server and drives it with
+Node's own conformant `http` client** (GET/POST/HEAD, keep-alive reusing one
+socket, a chunked request body). It ships a DOM/IO-free core (CommonJS +
+`window.Perch`), a headless **CLI** (`--demo` / `--parse` / `--serve` a real
+server / `--selftest`), a self-contained **browser playground** (type raw request
+bytes, watch them parse, see the exact response bytes, over a live behaviour-
+oracle badge), and a **Playwright e2e** (25 checks) whose headline check points
+**Chromium straight at the hand-written server** so the browser's own network
+stack renders its HTML and the page's native **`fetch()` drives its routes over a
+real socket** — the strongest possible proof it speaks real HTTP. Lives in
+[`projects/phase4-build-your-own-x/http-server`](./projects/phase4-build-your-own-x/http-server/).
 The next run continues down build-your-own-x from the next buildable-to-bar
 category (candidates in the same vanilla, dependency-free, headless-verifiable
-spirit: a from-scratch command-line / arg-parsing framework, a date/time or URL
-parser, a bytecode VM / stack machine, or a Bloom filter / probabilistic data
-structure).
+spirit: a from-scratch **text editor** (gap buffer / piece table), a
+**blockchain** (SHA-256 + proof-of-work + Merkle tree), a **neural network**
+(backprop, gradient-checked), a **bytecode VM / stack machine**, or a **Bloom
+filter / probabilistic data structure**).
 
 ## Projects built so far
 
@@ -2559,6 +2597,7 @@ structure).
 | 190 | [Twig — a content-addressable VCS (from-scratch SHA-1 + git object store + branches + merge + diff)](./projects/phase4-build-your-own-x/git/) | Version Control System · Source 4 | 2026-12-26 |
 | 191 | [Keg — a log-structured key→value store (Bitcask: append-only log + keydir + CRC + recovery + compaction)](./projects/phase4-build-your-own-x/keg/) | Database / key-value store · Source 4 | 2026-12-28 |
 | 192 | [Husk — a POSIX-style shell (lexer + recursive-descent parser + expansion + globbing + VFS + ~25 builtins)](./projects/phase4-build-your-own-x/husk/) | Shell · Source 4 | 2026-12-29 |
+| 193 | [Perch — a from-scratch HTTP/1.1 server (incremental parser + chunked decoding + router + exact-byte responses + real TCP server)](./projects/phase4-build-your-own-x/http-server/) | Web Server · Source 4 | 2026-12-31 |
 
 ## Repository layout
 
@@ -2684,6 +2723,7 @@ projects/
     git/                      # Twig — a content-addressable VERSION CONTROL SYSTEM (mini-git) from scratch, NO deps/eval/new Function: a from-scratch SHA-1 (FIPS 180-4 — 512-bit block compression, 80-round schedule, length padding across the block boundary) feeds git's EXACT object framing ("<type> <len>\0<content>"), so Twig's object ids ARE real git ids — it reproduces the entire Pro Git "Git Objects" chapter bit-for-bit (empty blob e69de29b, "version 1\n"/"version 2\n"/"new file\n" blobs, the trees d8329fc1 & 0155eb42) + the universally-known empty-tree 4b825dc6; blobs/trees/commits over a content-addressed store (idempotent, short-id resolution); trees nested from a/b/c.txt paths with git's exact entry SORT RULE (a dir sorts as if it ended in "/" so ids match); commits + a DAG (parent links, log ancestry walk, MERGE-BASE/lowest-common-ancestor, fast-forward detection); refs/branches + a symbolic-or-detached HEAD; a staging INDEX; an LCS line DIFF; and a THREE-WAY MERGE that combines disjoint changes and falls back to a per-file diff3-style content merge writing real <<<<<<< / ======= / >>>>>>> conflict markers; the oracle is PUBLISHED HASHES so 94 unit assertions anchor on git's documented ids, NIST SHA-1 vectors (incl. the one-/two-block padding boundary), and hand-computed diff/merge/ancestry; one DOM/IO-free core (CommonJS + window.Twig) behind a browser playground (live blob ids, add/commit, branch/checkout restoring the tree, merge w/ conflict markers, click-to-cat-file, a commit graph w/ HEAD highlighted, a "matches real git" anchor badge) + a Node CLI (init/hash-object/add/commit/log/status/cat-file/ls-tree/branch/checkout/diff/merge, --demo) + a Playwright e2e (21 checks driving the playground)
     keg/                      # Keg — a log-structured KEY→VALUE STORE / database from scratch (the Bitcask model), NO deps/eval/new Function, one Uint8Array+DataView core that runs unchanged in Node AND the browser: "the log IS the database" — every write is a pure APPEND of a self-describing record (crc32 · flags · tstamp · keyLen · valLen · key · value, big-endian) to one immutable log, and an in-memory hash index (the KEYDIR) maps each live key to the byte offset of its newest value, giving O(1) reads (one index hop + one slice) and O(1) sequential writes; overwrites leave the old record behind as garbage (dead-byte accounting + write-amplification stat) and DELETES append a TOMBSTONE; recover() rebuilds the whole keydir PURELY from the raw log bytes (last-write-wins, honouring tombstones, stopping at a torn tail that fails its per-record CRC-32 — a crash can only ever lose the record in flight), and compact() rewrites the log with only the latest live record per key while preserving every live get; the oracle is TWO published facts — CRC-32/ISO-HDLC check vectors (crc32("123456789")===0xCBF43926) AND "a KV store IS a Map", so the 51-assertion suite is anchored by a MODEL-BASED PROPERTY TEST (4000 random put/delete ops vs. a real Map, agreeing after every op, after recover() from the bytes, and after compact()); one DOM/IO-free core (CommonJS + window.Keg) behind a browser playground (write console, live keydir table, the append-only log drawn record-by-record as live/superseded/tombstone, a raw-byte hex view, crash-&-recover + compact buttons, a live CRC integrity-oracle badge) + a FILE-BACKED Node CLI (init/put/get/del/keys/dump/stats/compact/demo) that recover()s from keg.log on EVERY invocation so each command exercises real crash recovery + a Playwright e2e (25 checks driving the playground)
     husk/                     # Husk — a POSIX-style SHELL from scratch, NO deps/eval/new Function, one DOM/IO-free core that runs unchanged in Node AND the browser: a line flows through all five stages by hand — a LEXER (single quotes literal, double quotes expand-but-don't-split, backslash escapes, the operators | && || ; > >> < by longest-match, # comments, \-newline continuations, words emitted as quoting-tagged FRAGMENTS); a RECURSIVE-DESCENT PARSER with correct precedence (a && b | c parses as a && (b | c)) over list → and-or → pipeline → command, pulling out leading NAME=value ASSIGNMENTS and redirections; EXPANSION tracking two flags per character so $x field-splits where "$x" does not, plus tilde→$HOME, $?, ${VAR}, quote removal and pathname GLOBBING (*/? matched & sorted against the filesystem, literal-on-no-match); an in-memory VFS; and an INTERPRETER that wires a pipeline's stdout→stdin, reads/writes VFS files for < > >>, short-circuits && || ; on $?, and scopes FOO=bar cmd to one command; ~25 BUILTINS (echo printf pwd cd ls cat export unset env mkdir rm touch wc grep head tail rev sort uniq seq tr test/[ true false exit help) run real one-liners like `cat fruits.txt | sort | uniq -c`; the oracle is POSIX ITSELF, so the 80-assertion suite is anchored entirely to HAND-COMPUTED expected token lists, parse trees, expansion results and exact program output (echo '$HOME'→$HOME, unquoted $x splits where "$x" doesn't, false||echo hi runs the RHS, an unknown command exits 127) + a golden end-to-end transcript; one core (CommonJS + window.Husk) behind a browser playground (an interactive TERMINAL with command history, live lexer/AST inspectors that light up as you type, the VFS tree and environment rendered live, a POSIX behaviour-oracle badge) + a headless Node CLI (interactive REPL, -c '<cmd>', run a script file, --tokens/--ast inspectors, --demo walkthrough) + a Playwright e2e (16 checks driving the playground)
+    http-server/              # Perch — a from-scratch HTTP/1.1 WEB SERVER, NO deps/eval/new Function/Node-http, a pure bytes-in/bytes-out protocol engine that runs unchanged in Node AND the browser while one Node-only file pumps a real TCP socket through it: an INCREMENTAL RequestParser extracts complete requests from socket chunks — request-line + version validation (bad method/version→400, HTTP/2+→505), a case-insensitive order-preserving HeaderMap (repeated headers combine with ", ", obsolete folding rejected), body framing by Content-Length AND CHUNKED transfer-decoding (hex sizes, extensions ignored, trailers), PIPELINING (many requests in one buffer) and PARTIAL reads (a request split across chunks waits), with 431/413 size guards; a target parser strips the fragment, splits path/query, PERCENT-DECODES each path segment (so %2F isn't a separator) and parses the query (+→space, repeated keys→arrays); a ROUTER matches :param/*wildcard paths with a proper 405+Allow and 404, HEAD falling through to GET; a Response serializes to EXACT WIRE BYTES (auto Content-Length, HEAD keeps the length but drops the body, 204/304 carry none, deterministic sorted-key JSON, a keep-alive decision — HTTP/1.1 keep-alive by default, HTTP/1.0 close by default, Connection: overrides); the oracle is REAL HTTP CLIENTS, so the 101-assertion suite anchors to hand-computed token splits/bodies/response bytes then STARTS THE REAL TCP SERVER and drives it with Node's own http client (GET/POST/HEAD, keep-alive on one socket, a chunked request body); one DOM/IO-free core (CommonJS + window.Perch) behind a browser playground (type raw request bytes, watch them parse, see the exact response bytes, a live behaviour-oracle badge) + a Node CLI (--demo / --parse / --serve a real server / --selftest) + a Playwright e2e (25 checks) whose headline points CHROMIUM at the hand-written server so the browser's own network stack renders its HTML and the page's native fetch() drives its routes over a real socket
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```
