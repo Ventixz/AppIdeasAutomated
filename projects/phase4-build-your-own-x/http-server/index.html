@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perch — a from-scratch HTTP/1.1 server</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Perch <span class="sub">a from-scratch HTTP/1.1 server</span></h1>
+  <p class="tagline">
+    Type raw request bytes on the left. The hand-written engine parses them —
+    request line, headers, Content-Length <em>and</em> chunked bodies — routes
+    them through a demo app, and shows the exact response bytes it would put back
+    on the wire. No dependencies, no <code>eval</code>, no Node <code>http</code>.
+  </p>
+  <div id="oracle-badge" class="badge pending" title="hand-computed HTTP/1.1 behaviour checks">checking HTTP behaviour oracle…</div>
+</header>
+
+<main>
+  <section class="pane">
+    <h2>Raw request</h2>
+    <div class="examples" id="examples">
+      <button data-ex="get">GET + query</button>
+      <button data-ex="sum">POST /sum (JSON)</button>
+      <button data-ex="chunked">chunked body</button>
+      <button data-ex="param">path param</button>
+      <button data-ex="pipeline">pipelined ×3</button>
+      <button data-ex="notfound">404</button>
+      <button data-ex="method">405</button>
+      <button data-ex="bad">malformed → 400</button>
+    </div>
+    <textarea id="raw" spellcheck="false" rows="12"></textarea>
+    <p class="hint">Newlines are sent as CRLF. A blank line ends the headers.</p>
+    <button id="send" class="send">▶ Parse &amp; respond</button>
+  </section>
+
+  <section class="pane">
+    <h2>Parsed request</h2>
+    <div id="parsed" class="card">
+      <div id="parse-error" class="parse-error" hidden></div>
+      <table class="kv" id="req-meta"></table>
+      <h3>Query <span class="muted" id="query-count"></span></h3>
+      <table class="kv" id="req-query"></table>
+      <h3>Headers <span class="muted" id="header-count"></span></h3>
+      <table class="kv" id="req-headers"></table>
+      <h3>Body <span class="muted" id="body-len"></span></h3>
+      <pre id="req-body" class="body"></pre>
+    </div>
+
+    <h2>Response bytes <span class="muted" id="resp-status"></span></h2>
+    <pre id="response" class="wire"></pre>
+    <p class="hint" id="pipeline-note" hidden></p>
+  </section>
+</main>
+
+<footer>
+  <p>
+    The same engine powers the Node CLI and a real TCP server
+    (<code>node cli.js --serve</code>). In the end-to-end test a real browser's
+    native <code>fetch()</code> drives that hand-written server over a real
+    socket — proof it speaks HTTP a real client accepts.
+  </p>
+  <p class="meta">Automated build · AppIdeasAutomated routine · Source 4: build-your-own-x · “Build your own Web Server”.</p>
+</footer>
+
+<script src="perch-core.js"></script>
+<script src="demo-app.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
