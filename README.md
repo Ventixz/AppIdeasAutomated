@@ -89,6 +89,7 @@ framework, or an external account that can't be verified headless here.
 | Version Control System | ✅ **1 / 1** — **Twig**, a content-addressable VCS: from-scratch SHA-1 + git's exact object framing (blobs/trees/commits, ids match real git) + index + branches + merge-base + three-way merge + LCS diff, no deps (2026-12-26) |
 | Database / key-value store | ✅ **1 / 1** — **Keg**, a log-structured KV store (Bitcask model): append-only log + in-memory keydir index + CRC-32 records + tombstone deletes + crash recovery + compaction, verified by a 4000-op `Map` property test, no deps (2026-12-28) |
 | Shell | ✅ **1 / 1** — **Husk**, a POSIX-style shell: lexer (quoting/operators/comments) + recursive-descent parser (pipelines, `&&`/`||`, redirections) + expansion (`$VAR`, tilde, IFS field splitting, globbing) + in-memory VFS + interpreter + ~25 builtins, every case anchored to a hand-computed POSIX oracle, no deps/`eval` (2026-12-29) |
+| Probabilistic Data Structures | ✅ **1 / 1** — **Sift**, a library of five: Bloom filter (proven zero false negatives) + counting Bloom + Count–Min sketch (proven never-underestimate) + HyperLogLog (≈1.04/√m error, fixed memory) + MinHash (Jaccard), over hand-written MurmurHash3 (checked vs published vectors) & FNV-1a, no deps/`eval` (2027-01-01) |
 
 > 🎉 **app-ideas is finished — every one of its 88 projects is built** (35
 > Beginner + 33 Intermediate + 20 Advanced). The final one, **Survey App**, went
@@ -2357,11 +2358,46 @@ VFS tree and environment rendered live, over a POSIX behaviour-oracle badge),
 and a **Playwright e2e** (16 checks driving the playground in a real browser).
 Lives in
 [`projects/phase4-build-your-own-x/husk`](./projects/phase4-build-your-own-x/husk/).
+
+**2027-01-01 — Probabilistic Data Structures (Day 193).** The next
+build-your-own-x category is **Probabilistic Data Structures** — the sketches
+that answer "is it in the set?", "how many distinct?", "how often?" and "how
+similar?" in a fraction of the exact memory by trading a little accuracy for a
+lot of space. Their appeal for this routine is that each one comes with a
+**guarantee it never breaks**, which is an unusually objective oracle. The
+routine built **Sift**, a library of five, to the usual bar — **no dependencies,
+no `eval`**, one core running unchanged in Node and the browser (typed arrays +
+pure arithmetic) — over two **hand-written 32-bit hashes**: **MurmurHash3**,
+verified against its *published* test vectors (`murmur3("",1)=0x514E28B7`,
+`murmur3("test",0)=0xBA6BD213`, the quick-brown-fox vector), and **FNV-1a**,
+combined by **Kirsch–Mitzenmacher double hashing** so `k` bit-indices come from
+two hashes with no loss of quality. The **Bloom filter** sizes itself to the
+textbook optimum (`m = -n ln p/(ln 2)²`, `k = (m/n)ln 2`) and is proven to have
+**zero false negatives** — insert 5 000 items, query all 5 000, miss count
+asserted `0` — with a measured false-positive rate that tracks the textbook
+`(X/m)^k`; a **counting** variant adds `delete()`; the **Count–Min sketch** (a
+`d×w` grid of counters, `count` = row minimum) is proven to **never
+underestimate** over a 60 000-event stream counted exactly with a `Map`, its
+worst overcount staying within the proven `ε·N` bound; **HyperLogLog** (2ᵖ
+one-byte registers, harmonic-mean estimator with the standard small-range linear
+counting and large-range corrections) estimates distinct counts within
+≈ 1.04/√m relative error in *fixed* memory and **merges** by register-wise max;
+and **MinHash** (k-minimum signatures) estimates Jaccard similarity, each checked
+against the exact answer from a plain `Set`. The **54-assertion** suite is
+anchored to objective oracles throughout — published hash vectors, exact
+`Set`/`Map` truth, the proven error bounds — and every input is deterministic so
+the bounds hold on every run. It ships a DOM/IO-free core (CommonJS +
+`window.Sift`), a headless **CLI** (a `--demo` tour plus `bloom`/`cms`/`hll`/
+`minhash`/`hash` commands, each printing the estimate beside the exact answer and
+the memory saved), a self-contained **browser playground** (live
+Bloom/Count–Min/HLL/MinHash widgets, a bit-array visualiser, and an in-page
+guarantee-oracle badge), and a **Playwright e2e** (15 checks driving the
+playground in a real browser). Lives in
+[`projects/phase4-build-your-own-x/sift`](./projects/phase4-build-your-own-x/sift/).
 The next run continues down build-your-own-x from the next buildable-to-bar
 category (candidates in the same vanilla, dependency-free, headless-verifiable
 spirit: a from-scratch command-line / arg-parsing framework, a date/time or URL
-parser, a bytecode VM / stack machine, or a Bloom filter / probabilistic data
-structure).
+parser, or a bytecode VM / stack machine).
 
 ## Projects built so far
 
@@ -2559,6 +2595,7 @@ structure).
 | 190 | [Twig — a content-addressable VCS (from-scratch SHA-1 + git object store + branches + merge + diff)](./projects/phase4-build-your-own-x/git/) | Version Control System · Source 4 | 2026-12-26 |
 | 191 | [Keg — a log-structured key→value store (Bitcask: append-only log + keydir + CRC + recovery + compaction)](./projects/phase4-build-your-own-x/keg/) | Database / key-value store · Source 4 | 2026-12-28 |
 | 192 | [Husk — a POSIX-style shell (lexer + recursive-descent parser + expansion + globbing + VFS + ~25 builtins)](./projects/phase4-build-your-own-x/husk/) | Shell · Source 4 | 2026-12-29 |
+| 193 | [Sift — probabilistic data structures (Bloom + counting Bloom + Count–Min sketch + HyperLogLog + MinHash, over MurmurHash3 & FNV-1a)](./projects/phase4-build-your-own-x/sift/) | Probabilistic Data Structures · Source 4 | 2027-01-01 |
 
 ## Repository layout
 
@@ -2684,6 +2721,7 @@ projects/
     git/                      # Twig — a content-addressable VERSION CONTROL SYSTEM (mini-git) from scratch, NO deps/eval/new Function: a from-scratch SHA-1 (FIPS 180-4 — 512-bit block compression, 80-round schedule, length padding across the block boundary) feeds git's EXACT object framing ("<type> <len>\0<content>"), so Twig's object ids ARE real git ids — it reproduces the entire Pro Git "Git Objects" chapter bit-for-bit (empty blob e69de29b, "version 1\n"/"version 2\n"/"new file\n" blobs, the trees d8329fc1 & 0155eb42) + the universally-known empty-tree 4b825dc6; blobs/trees/commits over a content-addressed store (idempotent, short-id resolution); trees nested from a/b/c.txt paths with git's exact entry SORT RULE (a dir sorts as if it ended in "/" so ids match); commits + a DAG (parent links, log ancestry walk, MERGE-BASE/lowest-common-ancestor, fast-forward detection); refs/branches + a symbolic-or-detached HEAD; a staging INDEX; an LCS line DIFF; and a THREE-WAY MERGE that combines disjoint changes and falls back to a per-file diff3-style content merge writing real <<<<<<< / ======= / >>>>>>> conflict markers; the oracle is PUBLISHED HASHES so 94 unit assertions anchor on git's documented ids, NIST SHA-1 vectors (incl. the one-/two-block padding boundary), and hand-computed diff/merge/ancestry; one DOM/IO-free core (CommonJS + window.Twig) behind a browser playground (live blob ids, add/commit, branch/checkout restoring the tree, merge w/ conflict markers, click-to-cat-file, a commit graph w/ HEAD highlighted, a "matches real git" anchor badge) + a Node CLI (init/hash-object/add/commit/log/status/cat-file/ls-tree/branch/checkout/diff/merge, --demo) + a Playwright e2e (21 checks driving the playground)
     keg/                      # Keg — a log-structured KEY→VALUE STORE / database from scratch (the Bitcask model), NO deps/eval/new Function, one Uint8Array+DataView core that runs unchanged in Node AND the browser: "the log IS the database" — every write is a pure APPEND of a self-describing record (crc32 · flags · tstamp · keyLen · valLen · key · value, big-endian) to one immutable log, and an in-memory hash index (the KEYDIR) maps each live key to the byte offset of its newest value, giving O(1) reads (one index hop + one slice) and O(1) sequential writes; overwrites leave the old record behind as garbage (dead-byte accounting + write-amplification stat) and DELETES append a TOMBSTONE; recover() rebuilds the whole keydir PURELY from the raw log bytes (last-write-wins, honouring tombstones, stopping at a torn tail that fails its per-record CRC-32 — a crash can only ever lose the record in flight), and compact() rewrites the log with only the latest live record per key while preserving every live get; the oracle is TWO published facts — CRC-32/ISO-HDLC check vectors (crc32("123456789")===0xCBF43926) AND "a KV store IS a Map", so the 51-assertion suite is anchored by a MODEL-BASED PROPERTY TEST (4000 random put/delete ops vs. a real Map, agreeing after every op, after recover() from the bytes, and after compact()); one DOM/IO-free core (CommonJS + window.Keg) behind a browser playground (write console, live keydir table, the append-only log drawn record-by-record as live/superseded/tombstone, a raw-byte hex view, crash-&-recover + compact buttons, a live CRC integrity-oracle badge) + a FILE-BACKED Node CLI (init/put/get/del/keys/dump/stats/compact/demo) that recover()s from keg.log on EVERY invocation so each command exercises real crash recovery + a Playwright e2e (25 checks driving the playground)
     husk/                     # Husk — a POSIX-style SHELL from scratch, NO deps/eval/new Function, one DOM/IO-free core that runs unchanged in Node AND the browser: a line flows through all five stages by hand — a LEXER (single quotes literal, double quotes expand-but-don't-split, backslash escapes, the operators | && || ; > >> < by longest-match, # comments, \-newline continuations, words emitted as quoting-tagged FRAGMENTS); a RECURSIVE-DESCENT PARSER with correct precedence (a && b | c parses as a && (b | c)) over list → and-or → pipeline → command, pulling out leading NAME=value ASSIGNMENTS and redirections; EXPANSION tracking two flags per character so $x field-splits where "$x" does not, plus tilde→$HOME, $?, ${VAR}, quote removal and pathname GLOBBING (*/? matched & sorted against the filesystem, literal-on-no-match); an in-memory VFS; and an INTERPRETER that wires a pipeline's stdout→stdin, reads/writes VFS files for < > >>, short-circuits && || ; on $?, and scopes FOO=bar cmd to one command; ~25 BUILTINS (echo printf pwd cd ls cat export unset env mkdir rm touch wc grep head tail rev sort uniq seq tr test/[ true false exit help) run real one-liners like `cat fruits.txt | sort | uniq -c`; the oracle is POSIX ITSELF, so the 80-assertion suite is anchored entirely to HAND-COMPUTED expected token lists, parse trees, expansion results and exact program output (echo '$HOME'→$HOME, unquoted $x splits where "$x" doesn't, false||echo hi runs the RHS, an unknown command exits 127) + a golden end-to-end transcript; one core (CommonJS + window.Husk) behind a browser playground (an interactive TERMINAL with command history, live lexer/AST inspectors that light up as you type, the VFS tree and environment rendered live, a POSIX behaviour-oracle badge) + a headless Node CLI (interactive REPL, -c '<cmd>', run a script file, --tokens/--ast inspectors, --demo walkthrough) + a Playwright e2e (16 checks driving the playground)
+    sift/                     # Sift — five PROBABILISTIC DATA STRUCTURES from scratch, NO deps/eval, one DOM/IO-free core (typed arrays + pure arithmetic) running unchanged in Node AND the browser, over two hand-written 32-bit hashes: MurmurHash3 (verified against PUBLISHED test vectors — murmur3("",1)=0x514E28B7, murmur3("test",0)=0xBA6BD213, the quick-brown-fox vector) and FNV-1a, combined by KIRSCH–MITZENMACHER double hashing so k indices come from two hashes; BLOOMFILTER sizes to the textbook optimum (m = -n ln p/(ln2)², k = (m/n)ln2) and is PROVEN to have ZERO false negatives (insert 5000, query 5000, misses asserted 0) with a measured false-positive rate tracking (X/m)^k; a COUNTING variant adds delete(); COUNTMINSKETCH (d×w counters, count = row minimum) is PROVEN to NEVER underestimate over a 60000-event stream counted exactly with a Map, worst overcount within the proven ε·N bound; HYPERLOGLOG (2^p one-byte registers, harmonic-mean estimator + small-range linear counting + large-range corrections) estimates distinct counts within ≈1.04/√m error in FIXED memory and merges by register-wise max; MINHASH (k-minimum signatures) estimates Jaccard similarity — each checked against the EXACT answer from a plain Set; the 54-assertion suite is anchored to objective oracles (published hash vectors, exact Set/Map truth, proven error bounds) with deterministic inputs; one core (CommonJS + window.Sift) behind a browser playground (live Bloom/Count–Min/HLL/MinHash widgets, a bit-array visualiser, an in-page guarantee-oracle badge) + a headless Node CLI (--demo tour + bloom/cms/hll/minhash/hash commands printing each estimate beside the exact answer and memory saved) + a Playwright e2e (15 checks driving the playground)
 PROGRESS.md           # the routine's source of truth
 README.md             # this file
 ```

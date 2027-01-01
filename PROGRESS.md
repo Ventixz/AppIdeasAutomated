@@ -844,8 +844,46 @@ VFS tree and environment rendered live, over a POSIX behaviour-oracle badge), an
 a **Playwright e2e** (16 checks driving the playground in a real browser). Lives
 in [`projects/phase4-build-your-own-x/husk`](./projects/phase4-build-your-own-x/husk/).
 
+### Probabilistic Data Structures
+
+Unlocked 2027-01-01. Source: the **Probabilistic Data Structures** category of
+build-your-own-x.
+
+- [x] Sift — a library of probabilistic data structures (Bloom filter + counting Bloom + Count–Min sketch + HyperLogLog + MinHash, over from-scratch MurmurHash3 & FNV-1a) — 2027-01-01
+
+These structures answer "is it in the set?", "how many distinct?", "how often?"
+and "how similar?" in a fraction of the exact memory, trading a little accuracy
+for a lot of space — and each is backed by a **guarantee it never breaks**,
+which makes for an unusually objective oracle. This routine built **Sift** to the
+usual bar: **no dependencies, no `eval`**, the core running unchanged in Node and
+the browser (typed arrays + pure arithmetic). It ships five structures over two
+**hand-written 32-bit hashes** — **MurmurHash3** (checked against its *published*
+test vectors: `murmur3("",1)=0x514E28B7`, `murmur3("test",0)=0xBA6BD213`, the
+quick-brown-fox vector) and **FNV-1a**, combined by **Kirsch–Mitzenmacher double
+hashing** so `k` indices come from two hashes with no loss of quality. The
+**BloomFilter** sizes itself to the textbook optimum (`m = -n ln p/(ln2)²`,
+`k = (m/n)ln2`) and is proven to have **zero false negatives** (insert 5 000,
+query 5 000, miss count asserted `0`) with a measured false-positive rate that
+tracks `(X/m)^k`; a **CountingBloomFilter** adds `delete()`; the
+**CountMinSketch** (`d×w` counters, `count` = row minimum) is proven to **never
+underestimate** over a 60 000-event stream counted exactly with a `Map`, its
+worst overcount within the proven `ε·N` bound; **HyperLogLog** (2ᵖ one-byte
+registers, harmonic-mean estimator with small/large-range corrections) estimates
+distinct counts within ≈ 1.04/√m error in fixed memory and **merges** by
+register-wise max; and **MinHash** (k-minimum signatures) estimates Jaccard
+similarity, checked against the exact `Set` answer. The **54-assertion** suite is
+anchored to objective oracles throughout — published hash vectors, exact
+`Set`/`Map` truth, and the proven error bounds — and every input is deterministic
+so the bounds hold on every run. It ships a DOM/IO-free core (CommonJS +
+`window.Sift`), a headless **CLI** (`--demo` tour + `bloom`/`cms`/`hll`/`minhash`/
+`hash` commands printing each estimate beside the exact answer and the memory
+saved), a **browser playground** (live Bloom/Count–Min/HLL/MinHash widgets, a
+bit-array visualiser, and an in-page guarantee-oracle badge), and a **Playwright
+e2e** (15 checks driving the playground in a real browser). Lives in
+[`projects/phase4-build-your-own-x/sift`](./projects/phase4-build-your-own-x/sift/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
 dependency-free, headless-verifiable spirit: a from-scratch command-line /
 arg-parsing framework, a date/time or URL parser, a **bytecode VM / stack
-machine**, or a **Bloom filter / probabilistic data structure**).
+machine**, or a **Bloom/priority-queue/skip-list-style data structure**).

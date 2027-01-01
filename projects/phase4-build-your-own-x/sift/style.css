@@ -1,0 +1,113 @@
+:root {
+  --bg: #0f1117;
+  --panel: #171a23;
+  --panel-2: #1f2330;
+  --ink: #e6e9ef;
+  --muted: #9aa3b2;
+  --line: #2a2f3d;
+  --accent: #6ea8fe;
+  --accent-2: #7ee0a0;
+  --warn: #ffcf6e;
+  --bit-off: #2a2f3d;
+  --bit-on: #6ea8fe;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(1200px 600px at 50% -10%, #1b2030 0%, var(--bg) 60%);
+  color: var(--ink);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  padding: 0 0 4rem;
+}
+header {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2.4rem 1.2rem 1rem;
+  text-align: center;
+}
+h1 {
+  margin: 0;
+  font-size: 2.6rem;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.tagline { color: var(--muted); max-width: 640px; margin: 0.6rem auto 1.2rem; }
+#oracle { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+.badge {
+  display: inline-block;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--muted);
+}
+.badge.ok { color: #0b1a0f; background: var(--accent-2); border-color: var(--accent-2); font-weight: 600; }
+.badge.fail { color: #1a0b0b; background: #ff8b8b; border-color: #ff8b8b; font-weight: 600; }
+.oracle-note { color: var(--muted); font-size: 0.78rem; }
+
+main { max-width: 900px; margin: 1.4rem auto 0; padding: 0 1.2rem; display: grid; gap: 1.2rem; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 1.2rem 1.3rem 1.4rem;
+}
+.card h2 { margin: 0 0 0.2rem; font-size: 1.25rem; }
+.card h2 .sub { color: var(--muted); font-weight: 400; font-size: 0.95rem; }
+.desc { color: var(--muted); margin: 0.3rem 0 1rem; font-size: 0.92rem; }
+code { font-family: var(--mono); background: var(--panel-2); padding: 0.05rem 0.35rem; border-radius: 5px; font-size: 0.86em; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.8rem; }
+.controls.two-col { gap: 0.8rem; }
+input, textarea {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
+  font: inherit;
+  min-width: 160px;
+}
+textarea { flex: 1; resize: vertical; font-family: var(--mono); font-size: 0.85rem; min-width: 260px; }
+input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+button {
+  background: var(--accent);
+  color: #08101f;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.08); }
+button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); font-weight: 400; }
+.result { font-family: var(--mono); font-size: 0.9rem; min-width: 120px; }
+.result.present { color: var(--accent-2); }
+.result.absent { color: var(--warn); }
+
+.bits {
+  display: grid;
+  grid-template-columns: repeat(64, 1fr);
+  gap: 2px;
+  margin: 0.4rem 0 0.9rem;
+}
+.bit { width: 100%; padding-top: 100%; background: var(--bit-off); border-radius: 2px; transition: background 0.15s; }
+.bit.on { background: var(--bit-on); }
+.bit.hit { background: var(--accent-2); }
+
+.stats { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); display: grid; gap: 0.2rem; }
+.stats.big { font-size: 1rem; }
+.stats .row { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px dashed var(--line); padding: 0.15rem 0; }
+.stats .row span:last-child { color: var(--ink); }
+.stats .good { color: var(--accent-2); }
+
+footer { max-width: 900px; margin: 2rem auto 0; padding: 0 1.2rem; color: var(--muted); font-size: 0.85rem; text-align: center; }
+footer a { color: var(--accent); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
