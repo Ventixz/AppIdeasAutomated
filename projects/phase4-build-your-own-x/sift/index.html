@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sift — probabilistic data structures, from scratch</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Sift</h1>
+  <p class="tagline">Probabilistic data structures, built from scratch — each trades a little
+  accuracy for a lot of memory, against a guarantee it never breaks.</p>
+  <div id="oracle">
+    <span id="oracle-badge" class="badge">checking guarantees…</span>
+    <span class="oracle-note">Bloom: no false negatives · Count–Min: never underestimates ·
+    HLL &amp; MinHash: within their error bounds</span>
+  </div>
+</header>
+
+<main>
+  <!-- BLOOM FILTER ------------------------------------------------------------>
+  <section class="card" id="bloom-card">
+    <h2>Bloom filter <span class="sub">— approximate set membership</span></h2>
+    <p class="desc">A bit array + <code>k</code> hashes. <code>add</code> sets
+    <code>k</code> bits; <code>has</code> is true only if all are set. Anything
+    you added always reports present — the cost is occasional false positives.</p>
+    <div class="controls">
+      <input id="bloom-add" placeholder="add a word, then Enter" autocomplete="off">
+      <button id="bloom-add-btn">add</button>
+      <input id="bloom-query" placeholder="check a word" autocomplete="off">
+      <span id="bloom-result" class="result"></span>
+    </div>
+    <div id="bloom-bits" class="bits" title="the bit array — lit bits are set"></div>
+    <div class="stats" id="bloom-stats"></div>
+  </section>
+
+  <!-- HYPERLOGLOG ------------------------------------------------------------->
+  <section class="card" id="hll-card">
+    <h2>HyperLogLog <span class="sub">— count distinct, in fixed memory</span></h2>
+    <p class="desc">Counts <em>distinct</em> items in a few kilobytes that never
+    grow. Add some — including duplicates — and watch the estimate track the true
+    distinct count within ≈1% error.</p>
+    <div class="controls">
+      <button data-hll="1000">+1,000 distinct</button>
+      <button data-hll="10000">+10,000 distinct</button>
+      <button data-hll="dup">+5,000 duplicates</button>
+      <button id="hll-reset" class="ghost">reset</button>
+    </div>
+    <div class="stats big" id="hll-stats"></div>
+  </section>
+
+  <!-- COUNT–MIN SKETCH -------------------------------------------------------->
+  <section class="card" id="cms-card">
+    <h2>Count–Min sketch <span class="sub">— approximate frequencies</span></h2>
+    <p class="desc">A tiny grid of counters estimates how often each item appears.
+    It can overcount from collisions but <strong>never undercounts</strong>. Add a
+    word a few times, then query it.</p>
+    <div class="controls">
+      <input id="cms-add" placeholder="add a word (adds +1)" autocomplete="off">
+      <button id="cms-add-btn">add +1</button>
+      <input id="cms-query" placeholder="estimate a count" autocomplete="off">
+      <span id="cms-result" class="result"></span>
+    </div>
+    <div class="stats" id="cms-stats"></div>
+  </section>
+
+  <!-- MINHASH ----------------------------------------------------------------->
+  <section class="card" id="minhash-card">
+    <h2>MinHash <span class="sub">— similarity of two sets</span></h2>
+    <p class="desc">Each set is squeezed to a fixed-size signature; the fraction of
+    matching slots estimates the Jaccard similarity |A∩B| / |A∪B|. Type words
+    (space-separated) into each box.</p>
+    <div class="controls two-col">
+      <textarea id="mh-a" rows="3">apple banana cherry date elderberry fig grape</textarea>
+      <textarea id="mh-b" rows="3">banana cherry date fig grape kiwi lemon mango</textarea>
+    </div>
+    <div class="stats" id="mh-stats"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Part of <strong>AppIdeasAutomated</strong> — an automated
+  <a href="https://claude.com/claude-code">Claude Code</a> routine. Source 4:
+  <a href="https://github.com/codecrafters-io/build-your-own-x">build-your-own-x</a>,
+  “Probabilistic Data Structures.” No dependencies, no <code>eval</code>.</p>
+</footer>
+
+<script src="sift-core.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
