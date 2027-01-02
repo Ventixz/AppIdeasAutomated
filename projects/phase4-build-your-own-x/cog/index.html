@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cog — a stack-based bytecode VM, from scratch</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Cog</h1>
+  <p class="tagline">A stack-based bytecode virtual machine, built from scratch —
+  an assembler turns text into real bytes, and a VM executes them one instruction
+  at a time. Step through it and watch the stack move.</p>
+  <div id="oracle">
+    <span id="oracle-badge" class="badge">checking programs…</span>
+    <span class="oracle-note">every bundled program computes a hand-verified number:
+    6×7 · Σ1..100 · 10! · fib(20) · gcd(48,36)</span>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="examples">
+      <span class="lbl">load:</span>
+      <button data-ex="arith">6 × 7</button>
+      <button data-ex="sum">Σ 1..100</button>
+      <button data-ex="fact">10!</button>
+      <button data-ex="fib">fib(20)</button>
+      <button data-ex="gcd">gcd(48,36)</button>
+    </div>
+
+    <div class="editor-grid">
+      <div class="pane">
+        <div class="pane-head">
+          <span>assembly</span>
+          <span id="asm-status" class="status"></span>
+        </div>
+        <textarea id="asm" spellcheck="false" rows="18"></textarea>
+        <div class="controls">
+          <button id="run-btn">▶ assemble &amp; run</button>
+          <button id="reset-btn" class="ghost">⟲ reset</button>
+          <button id="step-btn" class="ghost">⭢ step</button>
+        </div>
+      </div>
+
+      <div class="pane">
+        <div class="pane-head"><span>disassembly</span><span class="status" id="dis-status"></span></div>
+        <pre id="dis" class="listing" title="the assembled program; the next instruction is highlighted"></pre>
+        <div class="pane-head"><span>bytecode</span></div>
+        <pre id="hex" class="listing hex"></pre>
+      </div>
+    </div>
+
+    <div class="machine">
+      <div class="stack-box">
+        <div class="pane-head"><span>operand stack</span><span class="status" id="ip-status"></span></div>
+        <div id="stack" class="stack"></div>
+      </div>
+      <div class="out-box">
+        <div class="pane-head"><span>output / locals</span></div>
+        <div id="locals" class="locals"></div>
+        <div id="output" class="output"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card refcard">
+    <h2>Instruction set <span class="sub">— one opcode byte + little-endian int32 operands</span></h2>
+    <div id="opref" class="opref"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Part of <strong>AppIdeasAutomated</strong> — an automated
+  <a href="https://claude.com/claude-code">Claude Code</a> routine. Source 4:
+  <a href="https://github.com/codecrafters-io/build-your-own-x">build-your-own-x</a>,
+  “Build your own Virtual Machine.” No dependencies, no <code>eval</code>.</p>
+</footer>
+
+<script src="cog-core.js"></script>
+<script src="examples.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
