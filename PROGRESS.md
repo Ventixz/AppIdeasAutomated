@@ -882,8 +882,51 @@ bit-array visualiser, and an in-page guarantee-oracle badge), and a **Playwright
 e2e** (15 checks driving the playground in a real browser). Lives in
 [`projects/phase4-build-your-own-x/sift`](./projects/phase4-build-your-own-x/sift/).
 
+### Virtual Machine
+
+Unlocked 2027-01-02. Source: the **Build your own Virtual Machine** category of
+build-your-own-x.
+
+- [x] Cog — a stack-based bytecode VM (assembler + disassembler + stack machine with a call stack, per-frame locals & subroutines, plus a single-step debugger) — 2027-01-02
+
+"Build your own virtual machine" is a canonical build-your-own-x category with an
+unusually clean oracle: a stack machine's output is **fully determined** by its
+instruction semantics, so every program has one right answer you can compute by
+hand. Most tutorials stop at an array of opcodes and a `switch`; this routine
+built **Cog** to the usual bar instead — a genuine toolchain with **no
+dependencies, no `eval`, no `new Function`**, the core running unchanged in Node
+and the browser (plain arrays + `DataView`). It has three pieces. An **assembler**
+turns human-readable assembly into real **bytecode** — one opcode byte plus
+fixed-width **little-endian int32** operands — in a classic **two pass**
+(lay out instructions and record label addresses, then emit bytes resolving label
+references); a **disassembler** turns those bytes back into assembly with numeric
+jump targets, so `assemble(disassemble(code))` is **byte-for-byte identical**; and
+a **VM** executes the bytecode on an **operand stack** with a **call stack of
+frames**, one instruction at a time, so it can be single-stepped. The 28-opcode
+ISA covers stack shuffles (`PUSH POP DUP SWAP OVER`), arithmetic (`ADD SUB MUL DIV
+MOD NEG`, **truncating toward zero** like C), comparisons and logic, absolute
+jumps (`JMP JZ JNZ`), **per-frame local slots** (`LOAD`/`STORE`), and
+**subroutines** (`CALL addr, argc` pops args into a fresh frame and jumps;
+`RET` restores the caller and pushes the result) — enough to run recursive
+factorial and Fibonacci as well as counted loops. The **81-assertion** suite is
+anchored to objective oracles throughout — the byte encoding asserted
+byte-for-byte (`PUSH 6` → `01 06 00 00 00`), the disassembly round-trip, DIV/MOD
+truncation across all four sign combinations, per-frame local scoping, and whole
+programs computing **hand-computed** numbers (`6×7=42`, `Σ1..100=5050`,
+`10!=3628800`, `fib(20)=6765`, `gcd(48,36)=12`), plus the full set of
+assembler/runtime error paths. It ships a DOM/IO-free core (CommonJS +
+`window.Cog`), a shared `examples.js` so CLI, tests and playground check the exact
+same programs, a headless **CLI** (`--demo`, `run`, `dis`, `hex`, a per-step
+`trace`, `ops`, and `-e`), a self-contained **browser playground** (an assembly
+editor with live disassembly and hex views, and a **single-step debugger** that
+shows the operand stack, locals and output move instruction by instruction, over
+an in-browser result-oracle badge), and a **Playwright e2e** (18 checks driving
+the playground in a real browser). Lives in
+[`projects/phase4-build-your-own-x/cog`](./projects/phase4-build-your-own-x/cog/).
+
 The **next run** continues down build-your-own-x, picking the next
 buildable-to-bar category/entry from the top (candidates in the same vanilla,
 dependency-free, headless-verifiable spirit: a from-scratch command-line /
-arg-parsing framework, a date/time or URL parser, a **bytecode VM / stack
-machine**, or a **Bloom/priority-queue/skip-list-style data structure**).
+arg-parsing framework, a date/time or URL parser, a **regular-expression-free
+templating or markup renderer**, or a **priority-queue/skip-list-style data
+structure**).
